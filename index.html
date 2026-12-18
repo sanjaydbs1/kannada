@@ -1,0 +1,3081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kannada Flashcards — Learn, Recall &amp; Practice</title>
+  <style>
+    :root {
+      --bg-a: #fffbeb;
+      --bg-b: #fff7ed;
+      --bg-c: #fff1f2;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --soft: #64748b;
+      --amber: #f59e0b;
+      --amber-dark: #d97706;
+      --amber-soft: #fef3c7;
+      --amber-border: #fde68a;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --indigo-border: #c7d2fe;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fda4af;
+      --slate-border: #e2e8f0;
+      --shadow: 0 20px 35px -15px rgba(120, 53, 15, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-a), var(--bg-b), var(--bg-c));
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 14px 28px;
+      line-height: 1.45;
+    }
+
+    .kannada-text {
+      font-family: "Noto Sans Kannada", "Nirmala UI", "Tunga", "Lohit Kannada", sans-serif;
+    }
+
+    main {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: max-width 0.2s ease;
+    }
+
+    @media (min-width: 760px) {
+      main.workspace-wide {
+        max-width: 880px;
+      }
+    }
+
+    .workspace-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .workspace-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .workspace-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Mobile: slim, unmistakable 1-row Deck bar with explicit 'Change level' button */
+    .mobile-deck-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 14px;
+      padding: 8px 10px 8px 13px;
+    }
+
+    .mobile-deck-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .mobile-deck-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--soft);
+      line-height: 1.1;
+    }
+
+    .mobile-deck-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-level-toggle {
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber);
+      color: #92400e;
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-level-toggle:hover {
+      background: #fde68a;
+    }
+    .btn-level-toggle.is-open {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .drawer-close-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 759px) {
+      .workspace-sidebar {
+        display: none;
+        background: rgba(255, 255, 255, 0.94);
+        border: 1.5px solid var(--amber-border);
+        border-radius: 18px;
+        padding: 12px;
+        box-shadow: var(--shadow);
+      }
+      .workspace-sidebar.open {
+        display: flex;
+      }
+    }
+
+    /* Desktop: always show compact sidebar next to the flashcard */
+    @media (min-width: 760px) {
+      .workspace-layout {
+        display: grid;
+        grid-template-columns: 310px 1fr;
+        align-items: start;
+        gap: 16px;
+      }
+      .mobile-deck-bar,
+      .drawer-close-btn {
+        display: none !important;
+      }
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 2px;
+    }
+
+    .badge-top {
+      display: inline-block;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Home Screen Mode Cards */
+    .home-modes {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 4px;
+    }
+
+    .mode-card {
+      width: 100%;
+      background: var(--card);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 20px;
+      padding: 16px 18px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      color: var(--ink);
+    }
+
+    .mode-card:hover {
+      transform: translateY(-1px);
+    }
+
+    .mode-card.learn { border-color: var(--emerald-border); }
+    .mode-card.learn:hover { background: var(--emerald-soft); }
+
+    .mode-card.recall { border-color: var(--indigo-border); }
+    .mode-card.recall:hover { background: var(--indigo-soft); }
+
+    .mode-card.practice { border-color: var(--amber-border); }
+    .mode-card.practice:hover { background: var(--amber-soft); }
+
+    .mode-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .mode-card.learn .mode-icon {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .mode-card.recall .mode-icon {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid var(--indigo-border);
+    }
+
+    .mode-card.practice .mode-icon {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border: 1px solid var(--amber-border);
+    }
+
+    .mode-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mode-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .mode-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .mode-card.learn .mode-pill { background: #d1fae5; color: #065f46; }
+    .mode-card.recall .mode-pill { background: #e0e7ff; color: #3730a3; }
+    .mode-card.practice .mode-pill { background: #fef3c7; color: #92400e; }
+
+    .mode-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .home-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--amber-border);
+      border-radius: 15px;
+      padding: 10px 14px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .home-stat {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .home-stat strong {
+      color: var(--ink);
+    }
+
+    /* Workspace Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-home {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--amber-border);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .btn-home:hover { background: var(--amber-soft); }
+
+    .mode-indicator {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .mode-indicator.learn { background: #d1fae5; color: #065f46; }
+    .mode-indicator.recall { background: #e0e7ff; color: #3730a3; }
+    .mode-indicator.practice { background: #fef3c7; color: #92400e; }
+
+    /* Proficiency Level Selector */
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .level-btn {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 13px;
+      padding: 7px 8px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--ink);
+    }
+
+    .level-btn:hover {
+      background: var(--amber-soft);
+    }
+
+    .level-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+      box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.45);
+    }
+
+    .level-btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .level-count {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: #92400e;
+    }
+
+    .level-btn.active .level-count {
+      background: rgba(251, 191, 36, 0.25);
+      color: #fde68a;
+    }
+
+    .level-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .level-btn.active .level-name {
+      color: #cbd5e1;
+    }
+
+    .level-info {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--amber-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .level-info strong {
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .kg-bar {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--amber-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kg-bar-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kg-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .kg-chip {
+      font-family: "Noto Sans Kannada", "Nirmala UI", "Tunga", "Lohit Kannada", system-ui, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      min-width: 32px;
+      height: 30px;
+      padding: 0 7px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--amber-border);
+      color: var(--ink);
+    }
+
+    .kg-chip:hover {
+      background: var(--amber-soft);
+    }
+
+    .kg-chip.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #ffffff;
+    }
+
+    .kg-chip.all-chip {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 0 10px;
+    }
+
+    /* Stats & Control Panel */
+    .panel {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--amber-border);
+      border-radius: 15px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .scores {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .score-correct { color: #047857; }
+    .score-practice { color: #be123c; }
+    .divider { color: #cbd5e1; }
+
+    .mini-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-action {
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-new-cards {
+      background: var(--indigo);
+      color: #ffffff;
+      box-shadow: 0 5px 14px -5px rgba(79, 70, 229, 0.55);
+    }
+    .btn-new-cards:hover:not(:disabled) {
+      background: #4338ca;
+    }
+
+    .btn-shuffle-bold {
+      background: var(--amber-soft);
+      color: #92400e;
+      border: 1.5px solid var(--amber);
+    }
+    .btn-shuffle-bold:hover:not(:disabled) {
+      background: #fde68a;
+    }
+
+    .btn-reset-bold {
+      background: var(--rose-soft);
+      color: #be123c;
+      border: 1.5px solid var(--rose-border);
+    }
+    .btn-reset-bold:hover:not(:disabled) {
+      background: #ffe4e6;
+      border-color: var(--rose);
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-amber-soft { background: var(--amber-soft); color: #78350f; }
+    .btn-amber-soft:hover:not(:disabled) { background: #fde68a; }
+
+    .btn-indigo-soft { background: var(--indigo-soft); color: #3730a3; }
+    .btn-indigo-soft:hover:not(:disabled) { background: #e0e7ff; }
+
+    .btn-emerald-soft { background: var(--emerald-soft); color: #065f46; }
+    .btn-emerald-soft:hover:not(:disabled) { background: #d1fae5; }
+
+    .btn-rose-soft { background: var(--rose-soft); color: #9f1239; }
+    .btn-rose-soft:hover:not(:disabled) { background: #ffe4e6; }
+
+    .btn-slate-soft { background: #f1f5f9; color: #334155; }
+    .btn-slate-soft:hover:not(:disabled) { background: #e2e8f0; }
+
+    .btn-primary {
+      background: var(--amber);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -4px rgba(217, 119, 6, 0.55);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--amber-dark); }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+    .btn-emerald:hover:not(:disabled) { background: #047857; }
+
+    .btn-indigo {
+      background: var(--indigo);
+      color: #ffffff;
+    }
+    .btn-indigo:hover:not(:disabled) { background: #4338ca; }
+
+    .btn-rose {
+      background: var(--rose);
+      color: #ffffff;
+    }
+    .btn-rose:hover:not(:disabled) { background: #be123c; }
+
+    /* Filter row (Practice mode) */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--amber-border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--amber-border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      background: var(--amber);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .progress-fill.learn { background: var(--emerald); }
+    .progress-fill.recall { background: var(--indigo); }
+
+    /* Main Flashcard Surface */
+    .card {
+      background: var(--card);
+      border: 1px solid #fef3c7;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .card-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      min-height: 22px;
+    }
+
+    .card-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber-dark);
+    }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .status-mastered { background: #d1fae5; color: #065f46; }
+    .status-practice { background: #ffe4e6; color: #9f1239; }
+
+    .card-id-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      letter-spacing: 0.02em;
+    }
+
+    .card-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .level-complete-banner {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 13px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--emerald-soft), var(--amber-soft));
+      border: 1.5px solid var(--emerald-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .level-complete-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #065f46;
+    }
+
+    .level-complete-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-next-level {
+      background: var(--emerald) !important;
+      color: #ffffff !important;
+      box-shadow: 0 5px 14px -5px rgba(5, 150, 105, 0.55);
+    }
+    .btn-next-level:hover:not(:disabled) {
+      background: #047857 !important;
+    }
+
+    .card-report-footer {
+      width: 100%;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--slate-border);
+      text-align: center;
+    }
+
+    .btn-report-inline {
+      background: transparent;
+      color: var(--soft);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .btn-report-inline:hover {
+      color: #be123c;
+      background: var(--rose-soft);
+    }
+
+    .btn-report {
+      background: #f8fafc;
+      border: 1px solid var(--slate-border);
+      color: var(--soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .btn-report:hover {
+      background: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: #be123c;
+    }
+
+    .feedback-link-row {
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .btn-text-link {
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      padding: 4px 8px;
+    }
+    .btn-text-link:hover {
+      color: var(--ink);
+    }
+
+    textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+      resize: vertical;
+      min-height: 76px;
+    }
+    textarea:focus { border-color: var(--amber); }
+
+    .fb-context-box {
+      background: #f8fafc;
+      border: 1px solid var(--slate-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+      word-break: break-word;
+    }
+
+    .word-display {
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--ink);
+      padding: 12px 4px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    /* Learn Mode Answer Box (always visible) */
+    .learn-box {
+      width: 100%;
+      background: var(--emerald-soft);
+      border: 1.5px solid var(--emerald-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .learn-translit {
+      font-size: 24px;
+      font-weight: 800;
+      color: #065f46;
+      letter-spacing: -0.01em;
+    }
+
+    .learn-english {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .learn-tip {
+      font-size: 12.5px;
+      color: #334155;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--emerald-border);
+    }
+
+    .learn-rate-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Recall Mode Flip/Reveal Box */
+    .recall-tap-area {
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .recall-prompt-hint {
+      font-size: 12.5px;
+      color: var(--soft);
+      margin-top: 2px;
+      margin-bottom: 12px;
+    }
+
+    .recall-answer {
+      width: 100%;
+      background: var(--indigo-soft);
+      border: 1.5px solid var(--indigo-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .recall-translit {
+      font-size: 24px;
+      font-weight: 800;
+      color: #3730a3;
+    }
+
+    .recall-english {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .recall-tip {
+      font-size: 12.5px;
+      color: #334155;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--indigo-border);
+    }
+
+    .recall-rate-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-reveal {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .summary-box {
+      width: 100%;
+      padding: 18px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .stat-tile {
+      border-radius: 14px;
+      padding: 12px;
+      font-weight: 800;
+    }
+    .stat-tile.good { background: var(--emerald-soft); color: #065f46; border: 1px solid var(--emerald-border); }
+    .stat-tile.bad { background: var(--rose-soft); color: #9f1239; border: 1px solid var(--rose-border); }
+    .stat-num { font-size: 26px; display: block; }
+    .stat-lbl { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    /* Practice MCQ Options */
+    .options {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--amber-border);
+      background: #fffdf5;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .option-btn:hover:not(:disabled) { background: var(--amber-soft); }
+
+    .option-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-key {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn.correct {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      color: #064e3b;
+      opacity: 1;
+    }
+    .option-btn.correct .option-key {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background: var(--rose-soft);
+      border-color: var(--rose);
+      color: #881337;
+      opacity: 1;
+    }
+    .option-btn.wrong .option-key {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #ffffff;
+    }
+
+    .option-btn.dimmed {
+      background: #f8fafc;
+      border-color: var(--slate-border);
+      color: #94a3b8;
+      opacity: 1;
+    }
+    .option-btn.dimmed .option-key {
+      background: #e2e8f0;
+      border-color: #e2e8f0;
+      color: #64748b;
+    }
+
+    .feedback {
+      width: 100%;
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      text-align: left;
+      font-size: 13px;
+    }
+    .feedback.correct { background: var(--emerald-soft); border-color: var(--emerald-border); }
+    .feedback.wrong { background: var(--rose-soft); border-color: var(--rose-border); }
+    .feedback-title { font-weight: 800; margin-bottom: 3px; }
+    .feedback.correct .feedback-title { color: #065f46; }
+    .feedback.wrong .feedback-title { color: #9f1239; }
+    .feedback-detail { color: #334155; font-size: 12.5px; }
+
+    .empty-state {
+      padding: 26px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-nav {
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .btn-prev {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--amber-border);
+    }
+    .btn-prev:hover:not(:disabled) { background: var(--bg-a); }
+
+    .toast {
+      align-self: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #78350f;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+
+    .hint {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--soft);
+    }
+
+    kbd {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    input, select {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--amber); }
+
+    .form-error {
+      font-size: 12px;
+      font-weight: 600;
+      color: #be123c;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+  </style>
+  <meta name="theme-color" content="#f59e0b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+</head>
+<body>
+  <main>
+    <!-- HOME SCREEN: Choose Learn, Recall, or Practice -->
+    <section id="homeView">
+      <header>
+        <div class="badge-top">KTBS 2026–27 · 100% Offline</div>
+        <h1>Kannada Flashcards</h1>
+        <p class="subtitle">Choose how you want to study today.</p>
+      </header>
+
+      <div class="home-modes">
+        <button id="goLearnBtn" type="button" class="mode-card learn">
+          <span class="mode-icon">📖</span>
+          <span class="mode-body">
+            <span class="mode-head">
+              <span class="mode-title">1. Learn</span>
+              <span class="mode-pill">Answers shown</span>
+            </span>
+            <span class="mode-desc">Get familiar with every vowel, consonant, Kagunita, and word alongside its English equivalent and reading tip.</span>
+          </span>
+        </button>
+
+        <button id="goRecallBtn" type="button" class="mode-card recall">
+          <span class="mode-icon">🧠</span>
+          <span class="mode-body">
+            <span class="mode-head">
+              <span class="mode-title">2. Recall</span>
+              <span class="mode-pill">15 random cards</span>
+            </span>
+            <span class="mode-desc">Active-recall exercise generating 15 random cards each session. Think first, tap to reveal, and score yourself.</span>
+          </span>
+        </button>
+
+        <button id="goPracticeBtn" type="button" class="mode-card practice">
+          <span class="mode-icon">✓</span>
+          <span class="mode-body">
+            <span class="mode-head">
+              <span class="mode-title">3. Practice</span>
+              <span class="mode-pill">MCQ test</span>
+            </span>
+            <span class="mode-desc">Test your reading with 4 English transliteration choices, instant feedback, streaks, and Practice-only review.</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="home-footer">
+        <span id="homeMasteryStat" class="home-stat">Mastered: <strong>0 / 164</strong></span>
+        <button id="homeAddCardBtn" type="button" class="btn-mini btn-primary">+ Add card</button>
+      </div>
+      <div class="feedback-link-row">
+        <button id="homeFeedbackBtn" type="button" class="btn-text-link">Report an error or send feedback</button>
+        <div id="appVersionLabel" style="font-size: 11px; color: var(--soft); margin-top: 2px; font-weight: 600;">Version v1.1.0</div>
+      </div>
+    </section>
+
+    <!-- SHARED WORKSPACE (Learn / Recall / Practice) -->
+    <section id="workspaceView" class="hidden" style="display: flex; flex-direction: column; gap: 10px;">
+      <div class="topbar">
+        <button id="homeBackBtn" type="button" class="btn-home">← Home</button>
+        <span id="modeIndicator" class="mode-indicator learn">Learn</span>
+      </div>
+
+      <div class="mobile-deck-bar">
+        <div class="mobile-deck-meta">
+          <span class="mobile-deck-kicker">Current deck</span>
+          <span id="levelToggleText" class="mobile-deck-name">V1 · Vowels</span>
+        </div>
+        <button id="levelToggleBtn" type="button" class="btn-level-toggle" aria-expanded="false" aria-controls="workspaceSidebar">
+          <span id="levelToggleAction">Change level</span>
+          <span id="levelToggleArrow">▾</span>
+        </button>
+      </div>
+
+      <div class="workspace-layout">
+        <!-- Sidebar (Desktop) / Collapsible Drawer (Mobile) -->
+        <aside id="workspaceSidebar" class="workspace-sidebar">
+          <div id="levelsGrid" class="levels-grid" role="group" aria-label="Proficiency levels"></div>
+
+          <div id="levelInfo" class="level-info">
+            <strong id="levelInfoTitle">Alphabet 1 · Vowels (Swaras)</strong>
+            <span id="levelInfoDesc">Complete Kannada Varnamala — 13 Swaras (vowels) and 2 Yogavahas (ಅಂ, ಅಃ).</span>
+            <div id="kgBar" class="kg-bar hidden">
+              <div class="kg-bar-label">
+                <span>All 34 consonants × 15 vowels (510 cards)</span>
+                <span id="kgActiveLabel" style="color: var(--indigo);">Showing: All 34</span>
+              </div>
+              <div id="kgChips" class="kg-chips" role="group" aria-label="Choose Kagunita consonant"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="scores" style="width: 100%; justify-content: space-between;">
+              <span class="score-correct">Mastered: <span id="gotItCount">0</span></span>
+              <span class="score-practice">Needs Practice: <span id="practiceCount">0</span></span>
+            </div>
+          </div>
+
+          <div id="practiceFilterRow" class="filter-row hidden">
+            <div class="tabs" role="tablist" aria-label="Card filter">
+              <button id="tabAll" type="button" class="tab-btn active" role="tab" aria-selected="true">All</button>
+              <button id="tabPractice" type="button" class="tab-btn" role="tab" aria-selected="false">Practice only</button>
+            </div>
+            <button id="addCardBtn" type="button" class="btn-mini btn-primary">+ Add card</button>
+          </div>
+
+          <button id="closeDrawerBtn" type="button" class="drawer-close-btn">Done — back to card</button>
+        </aside>
+
+        <!-- Primary Flashcard Stage (always above the fold on mobile & right column on desktop) -->
+        <div class="workspace-stage">
+          <!-- Progress -->
+          <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="cardCounter">Card 1 of 15</span>
+          <span id="rightMetaLabel">Study mode</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressBar" class="progress-fill learn"></div>
+        </div>
+      </div>
+
+      <!-- LEARN CARD -->
+      <section id="learnCardSection" class="card hidden">
+        <div class="card-head">
+          <span class="card-head-left">
+            <span id="learnLevelTag" class="card-label">V1 · Vowels</span>
+            <span id="learnIdBadge" class="card-id-badge">#V1-01</span>
+          </span>
+          <span class="card-head-right">
+            <span id="learnStatusBadge" class="status-badge hidden"></span>
+          </span>
+        </div>
+        <div id="learnWord" class="kannada-text word-display">ಅ</div>
+        <div class="learn-box">
+          <div id="learnTranslit" class="learn-translit">A (short)</div>
+          <div id="learnEnglish" class="learn-english">Short vowel 'a' as in America</div>
+          <div id="learnTip" class="learn-tip">Swara 1 (ಹ್ರಸ್ವ ಸ್ವರ): base shape with an open top curl.</div>
+        </div>
+        <div class="learn-rate-row">
+          <button id="learnPracticeBtn" type="button" class="btn-nav btn-rose-soft">Flag for review</button>
+          <button id="learnGotItBtn" type="button" class="btn-nav btn-emerald-soft">✓ Got it</button>
+        </div>
+        <div id="learnCompleteBanner" class="level-complete-banner hidden">
+          <div id="learnCompleteTitle" class="level-complete-title">You reached the end of this lesson!</div>
+          <div class="level-complete-actions">
+            <button id="learnGoRecallBtn" type="button" class="btn-mini btn-indigo">Try Recall (15)</button>
+            <button id="learnNextLevelBtn" type="button" class="btn-mini btn-emerald">Next lesson →</button>
+          </div>
+        </div>
+        <div class="card-report-footer">
+          <button id="learnReportBtn" type="button" class="btn-report-inline">⚑ Spot an error on <span id="learnReportId">#V1-01</span>? Report this card</button>
+        </div>
+      </section>
+
+      <!-- RECALL CARD (15 random cards per set) -->
+      <section id="recallCardSection" class="card hidden">
+        <div id="recallActiveView" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+          <div class="card-head">
+            <span class="card-head-left">
+              <span id="recallLevelTag" class="card-label">Recall · 15 random</span>
+              <span id="recallIdBadge" class="card-id-badge">#V1-01</span>
+            </span>
+            <span class="card-head-right">
+              <span id="recallStatusBadge" class="status-badge hidden"></span>
+            </span>
+          </div>
+          <div id="recallTapArea" class="recall-tap-area" role="button" tabindex="0" aria-label="Tap to reveal answer">
+            <div id="recallWord" class="kannada-text word-display">ಅ</div>
+            <p id="recallPromptHint" class="recall-prompt-hint">Say it aloud first, then tap to check.</p>
+          </div>
+          <button id="revealRecallBtn" type="button" class="btn-reveal btn-indigo">Reveal answer</button>
+          <div id="recallAnswerBox" class="recall-answer hidden">
+            <div id="recallTranslit" class="recall-translit">A (short)</div>
+            <div id="recallEnglish" class="recall-english">Short vowel 'a' as in America</div>
+            <div id="recallTip" class="recall-tip">Tip here</div>
+          </div>
+          <div id="recallRateRow" class="recall-rate-row hidden">
+            <button id="recallNeedPracticeBtn" type="button" class="btn-nav btn-rose">Need practice</button>
+            <button id="recallGotItBtn" type="button" class="btn-nav btn-emerald">✓ Got it</button>
+          </div>
+          <div class="card-report-footer">
+            <button id="recallReportBtn" type="button" class="btn-report-inline">⚑ Spot an error on <span id="recallReportId">#V1-01</span>? Report this card</button>
+          </div>
+        </div>
+
+        <div id="recallSummaryView" class="summary-box hidden">
+          <div class="card-label" style="color: var(--indigo);">Recall set complete</div>
+          <h2 style="font-size: 21px; font-weight: 800;">Great session!</h2>
+          <div class="summary-stats">
+            <div class="stat-tile good">
+              <span id="summaryGoodCount" class="stat-num">0</span>
+              <span class="stat-lbl">Got it</span>
+            </div>
+            <div class="stat-tile bad">
+              <span id="summaryBadCount" class="stat-num">0</span>
+              <span class="stat-lbl">Need practice</span>
+            </div>
+          </div>
+          <div class="nav-row" style="width: 100%; margin-top: 4px;">
+            <button id="summaryNewSetBtn" type="button" class="btn-nav btn-indigo">New 15 cards</button>
+            <button id="summaryPracticeBtn" type="button" class="btn-nav btn-primary">Test in MCQ →</button>
+          </div>
+          <button id="summaryNextLevelBtn" type="button" class="btn-nav btn-emerald hidden" style="width: 100%;">Next lesson →</button>
+        </div>
+      </section>
+
+      <!-- PRACTICE MCQ CARD -->
+      <section id="practiceCardSection" class="card hidden">
+        <div id="activeCardView" style="width: 100%; display: flex; flex-direction: column; align-items: center;">
+          <div class="card-head">
+            <span class="card-head-left">
+              <span id="cardLevelTag" class="card-label">V1 · Vowels</span>
+              <span id="practiceIdBadge" class="card-id-badge">#V1-01</span>
+            </span>
+            <span class="card-head-right">
+              <span id="cardStatusBadge" class="status-badge hidden"></span>
+            </span>
+          </div>
+
+          <div id="frontWord" class="kannada-text word-display">ಅ</div>
+          <div id="optionsContainer" class="options"></div>
+
+          <div id="feedbackPanel" class="feedback hidden" role="status" aria-live="polite">
+            <div id="feedbackTitle" class="feedback-title"></div>
+            <div id="feedbackDetail" class="feedback-detail"></div>
+          </div>
+          <div id="practiceCompleteBanner" class="level-complete-banner hidden">
+            <div id="practiceCompleteTitle" class="level-complete-title">End of this lesson! Ready to move forward?</div>
+            <div class="level-complete-actions">
+              <button id="practiceGoRecallBtn" type="button" class="btn-mini btn-indigo">Try Recall (15)</button>
+              <button id="practiceNextLevelBtn" type="button" class="btn-mini btn-emerald">Next lesson →</button>
+            </div>
+          </div>
+          <div class="card-report-footer">
+            <button id="practiceReportBtn" type="button" class="btn-report-inline">⚑ Spot an error on <span id="practiceReportId">#V1-01</span>? Report this card</button>
+          </div>
+        </div>
+
+        <div id="emptyPracticeView" class="empty-state hidden">
+          <strong>No cards need practice in this level!</strong>
+          <span>Switch back to All cards or move up to the next proficiency level.</span>
+          <button id="backToAllBtn" type="button" class="btn-mini btn-primary">Show all cards</button>
+        </div>
+      </section>
+
+          <!-- Navigation -->
+          <div id="navRow" class="nav-row">
+            <button id="prevBtn" type="button" class="btn-nav btn-prev">← Previous</button>
+            <button id="nextBtn" type="button" class="btn-nav btn-primary">Next →</button>
+          </div>
+
+          <!-- Prominent Action Bar right below the card -->
+          <div class="action-bar">
+            <button id="newRecallSetBtn" type="button" class="btn-action btn-new-cards hidden">↻ New 15 cards</button>
+            <button id="shuffleBtn" type="button" class="btn-action btn-shuffle-bold">⇄ Shuffle</button>
+            <button id="resetBtn" type="button" class="btn-action btn-reset-bold">↺ Reset Level</button>
+          </div>
+
+          <div id="toast" class="toast" role="status" aria-live="polite">Ready!</div>
+
+          <p id="hintLine" class="hint">
+            Keys: <kbd>←</kbd> <kbd>→</kbd> navigate · Works 100% offline
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Card Modal -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <form id="addCardForm" class="modal" novalidate>
+      <div class="modal-header">
+        <h2 id="modalTitle" class="modal-title">Add a Flashcard</h2>
+        <button id="closeModalBtn" type="button" class="close-btn" aria-label="Close">×</button>
+      </div>
+
+      <div class="field">
+        <label for="inputLevel">Proficiency level</label>
+        <select id="inputLevel">
+          <option value="v1">Alphabet 1 · Vowels (Swaras)</option>
+          <option value="v2">Alphabet 2 · Consonants (Vyanjanas)</option>
+          <option value="kg">Kagunita · Ka Kaa Ki Kee</option>
+          <option value="1">Level 1 · Starter Words</option>
+          <option value="2">Level 2 · Aspirated &amp; Anusvara</option>
+          <option value="3">Level 3 · Gunitakshara (Vowel Signs)</option>
+          <option value="4">Level 4 · Ottakshara (Clusters)</option>
+          <option value="5">Level 5 · Fluent Reading</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="inputKannada">Kannada word or letter *</label>
+        <input id="inputKannada" type="text" class="kannada-text" placeholder="e.g., ನೀರು" required />
+      </div>
+
+      <div class="field">
+        <label for="inputTranslit">English transliteration *</label>
+        <input id="inputTranslit" type="text" placeholder="e.g., Neeru" required />
+      </div>
+
+      <div class="field">
+        <label for="inputEnglish">Meaning / note (optional)</label>
+        <input id="inputEnglish" type="text" placeholder="e.g., Water" />
+      </div>
+
+      <div class="field">
+        <label for="inputTip">Reading tip (optional)</label>
+        <input id="inputTip" type="text" placeholder="e.g., Watch the long vowel sign." />
+      </div>
+
+      <p id="formError" class="form-error hidden"></p>
+
+      <div class="modal-actions">
+        <button id="cancelModalBtn" type="button" class="btn-nav btn-prev">Cancel</button>
+        <button id="saveCardBtn" type="submit" class="btn-nav btn-primary">Save card</button>
+      </div>
+    </form>
+  </div>
+
+
+  <!-- Feedback / Report Error Modal -->
+  <div id="feedbackModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="feedbackModalTitle">
+    <form id="feedbackForm" class="modal" novalidate>
+      <div class="modal-header">
+        <h2 id="feedbackModalTitle" class="modal-title">Report an Error / Feedback</h2>
+        <button id="closeFeedbackBtn" type="button" class="close-btn" aria-label="Close">×</button>
+      </div>
+
+      <div id="fbContextBox" class="fb-context-box">Context: General feedback</div>
+
+      <div class="field">
+        <label for="fbType">Type</label>
+        <select id="fbType">
+          <option value="Wrong Kannada spelling / vowel sign">Wrong Kannada spelling / vowel sign</option>
+          <option value="Wrong English transliteration">Wrong English transliteration</option>
+          <option value="Wrong meaning or tip">Wrong meaning or tip</option>
+          <option value="App bug / display issue">App bug / display issue</option>
+          <option value="Suggestion / general feedback">Suggestion / general feedback</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="fbMessage">Describe the issue or suggestion *</label>
+        <textarea id="fbMessage" placeholder="Tell us what looks wrong or what should be improved..." required></textarea>
+      </div>
+
+      <p id="fbError" class="form-error hidden"></p>
+      <p id="fbNote" class="fb-context-box hidden" style="background: var(--amber-soft); border-color: var(--amber-border); color: #78350f;"></p>
+
+      <div class="modal-actions">
+        <button id="copyFeedbackBtn" type="button" class="btn-nav btn-prev">Copy text</button>
+        <button id="sendFeedbackBtn" type="submit" class="btn-nav btn-primary">Send email</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const PROGRESS_KEY = "kannada_flashcards_progress_v5";
+    const CUSTOM_CARDS_KEY = "kannada_flashcards_custom_v5";
+    const APP_VERSION = "v1.1.0";
+    const RECALL_SET_SIZE = 15;
+    const RECALL_HISTORY_KEY = "kannada_flashcards_recall_history_v1";
+    // Set your public feedback email address here before publishing
+    const FEEDBACK_EMAIL = "sanchins@gmail.com";
+
+    const LEVELS = [
+      {
+        id: "v1",
+        short: "V1",
+        label: "Vowels",
+        title: "Alphabet 1 · Vowels (Swaras & Yogavahas)",
+        desc: "1st FL Pt 1 Varnamala — Learn all 13 Swaras (ಅ–ಔ) and 2 Yogavahas (ಅಂ, ಅಃ)."
+      },
+      {
+        id: "v2",
+        short: "V2",
+        label: "Consonants",
+        title: "Alphabet 2 · Consonants (Vyanjanas)",
+        desc: "1st FL Pt 1 Varnamala — All 25 Vargiya (ಕ–ಮ) and 9 Avargiya (ಯ–ಳ) consonants."
+      },
+      {
+        id: "kg",
+        short: "KG",
+        label: "Ka Kaa Ki",
+        title: "Kagunita · Ka Kaa Ki Kee (All 34 Consonants)",
+        desc: "1st FL Pt 2 Lesson 10 — Tap any consonant below (or All 34) to practice all 510 forms."
+      },
+      {
+        id: "1",
+        short: "L1",
+        label: "Starter",
+        title: "Level 1 · Starter Words",
+        desc: "1st FL Pt 1 & 2nd SL Pt 1 — Simple words with base letters, no vowel signs."
+      },
+      {
+        id: "2",
+        short: "L2",
+        label: "Aspirated",
+        title: "Level 2 · Aspirated & Anusvara",
+        desc: "1st FL Pt 1 & 2nd SL Pt 2 — Aspirated letters (ಧ ಥ ಢ ಭ, ಘ ಠ ಫ ಝ, ಖ), ಣ, ಅಂ/ಅಃ."
+      },
+      {
+        id: "3",
+        short: "L3",
+        label: "Vowel Signs",
+        title: "Level 3 · Gunitakshara (Vowel Signs)",
+        desc: "1st FL Pt 2 Lesson 10 & 2nd SL Pt 2 — Kagunita vowel signs (ಾ, ಿ, ೀ, ು, ೂ, ೃ, ೆ, ೇ, ೈ, ೊ, ೋ, ೌ)."
+      },
+      {
+        id: "4",
+        short: "L4",
+        label: "Clusters",
+        title: "Level 4 · Ottakshara (Clusters)",
+        desc: "1st FL Pt 2 Lesson 12 — Same-consonant (Sajatiya) & mixed (Vijatiya) subscript clusters."
+      },
+      {
+        id: "5",
+        short: "L5",
+        label: "Fluent",
+        title: "Level 5 · Fluent Reading",
+        desc: "2nd FL Pt 1 — Longer everyday & literary words from Class 2 stories and poems."
+      },
+      {
+        id: "all",
+        short: "ALL",
+        label: "Mixed",
+        title: "All Levels Mixed",
+        desc: "Practice 49 alphabets + all 510 Kagunita forms + 100 textbook word cards plus custom cards."
+      }
+    ];
+
+    // Kagunita (Ka Kaa Ki Kee) data: 15 vowel signs × all 34 consonants
+    const KAGUNITA_SIGNS = [
+      { key: "a", matra: "", suffix: "a (short)", name: "Thalekattu (ತಲೆಕಟ್ಟು)", hint: "Base consonant with inherent short 'a'." },
+      { key: "aa", matra: "\u0CBE", suffix: "aa (long)", name: "Ili (ಇಳಿ)", hint: "Right stroke stretches the sound into long 'aa'." },
+      { key: "i", matra: "\u0CBF", suffix: "i (short)", name: "Gudisu (ಗುಡಿಸು)", hint: "Top curve gives the short 'i' sound." },
+      { key: "ee", matra: "\u0CC0", suffix: "ee (long)", name: "Gudisina Deergha (ಗುಡಿಸಿನ ದೀರ್ಘ)", hint: "Curled top loop stretches it to long 'ee'." },
+      { key: "u", matra: "\u0CC1", suffix: "u (short)", name: "Kombu (ಕೊಂಬು)", hint: "Side horn adds the short 'u' sound." },
+      { key: "oo", matra: "\u0CC2", suffix: "oo (long)", name: "Kombinili (ಕೊಂಬಿನಿಳಿ)", hint: "Double horn stretches it into long 'oo'." },
+      { key: "ru", matra: "\u0CC3", suffix: "ru", name: "Vatrasuli (ವಟ್ರಸುಳಿ)", hint: "Small hook underneath gives the 'ru' sound." },
+      { key: "e", matra: "\u0CC6", suffix: "e (short)", name: "Etva (ಎತ್ವ)", hint: "Left tick gives the short 'e' sound." },
+      { key: "ae", matra: "\u0CC7", suffix: "ae (long)", name: "Etva Deergha (ಏತ್ವ ದೀರ್ಘ)", hint: "Extended mark stretches it to long 'ae'." },
+      { key: "ai", matra: "\u0CC8", suffix: "ai", name: "Aitva (ಐತ್ವ)", hint: "Two bottom/side strokes create the 'ai' diphthong." },
+      { key: "o", matra: "\u0CCA", suffix: "o (short)", name: "Otva (ಒತ್ವ)", hint: "Left mark + right curve gives short 'o'." },
+      { key: "o_long", matra: "\u0CCB", suffix: "o (long)", name: "Otva Deergha (ಓತ್ವ ದೀರ್ಘ)", hint: "Extended mark stretches it into long 'o'." },
+      { key: "au", matra: "\u0CCC", suffix: "au", name: "Autva (ಔತ್ವ)", hint: "Curled crown on top adds the 'au' sound." },
+      { key: "am", matra: "\u0C82", suffix: "am", name: "Anusvara (ಅನುಸ್ವಾರ)", hint: "Circle ಂ adds the nasal 'm/n' sound." },
+      { key: "ah", matra: "\u0C83", suffix: "aha", name: "Visarga (ವಿಸರ್ಗ)", hint: "Two dots ಃ add a soft breathy 'h'." }
+    ];
+
+    const KAGUNITA_CONSONANTS = [
+      { id: "ka", ch: "ಕ", stem: "K", label: "ಕ (ka)" },
+      { id: "kha", ch: "ಖ", stem: "Kh", label: "ಖ (kha)" },
+      { id: "ga", ch: "ಗ", stem: "G", label: "ಗ (ga)" },
+      { id: "gha", ch: "ಘ", stem: "Gh", label: "ಘ (gha)" },
+      { id: "nga", ch: "ಙ", stem: "Ng", label: "ಙ (nga)" },
+      { id: "cha", ch: "ಚ", stem: "Ch", label: "ಚ (cha)" },
+      { id: "chha", ch: "ಛ", stem: "Chh", label: "ಛ (chha)" },
+      { id: "ja", ch: "ಜ", stem: "J", label: "ಜ (ja)" },
+      { id: "jha", ch: "ಝ", stem: "Jh", label: "ಝ (jha)" },
+      { id: "nya", ch: "ಞ", stem: "Ny", label: "ಞ (nya)" },
+      { id: "tta", ch: "ಟ", stem: "T", tag: " [retroflex]", label: "ಟ (ṭa retroflex)" },
+      { id: "ttha", ch: "ಠ", stem: "Th", tag: " [retroflex]", label: "ಠ (ṭha retroflex)" },
+      { id: "dda", ch: "ಡ", stem: "D", tag: " [retroflex]", label: "ಡ (ḍa retroflex)" },
+      { id: "ddha", ch: "ಢ", stem: "Dh", tag: " [retroflex]", label: "ಢ (ḍha retroflex)" },
+      { id: "nna", ch: "ಣ", stem: "N", tag: " [retroflex]", label: "ಣ (ṇa retroflex)" },
+      { id: "ta", ch: "ತ", stem: "T", tag: " [dental]", label: "ತ (ta dental)" },
+      { id: "tha", ch: "ಥ", stem: "Th", tag: " [dental]", label: "ಥ (tha dental)" },
+      { id: "da", ch: "ದ", stem: "D", tag: " [dental]", label: "ದ (da dental)" },
+      { id: "dha", ch: "ಧ", stem: "Dh", tag: " [dental]", label: "ಧ (dha dental)" },
+      { id: "na", ch: "ನ", stem: "N", tag: " [dental]", label: "ನ (na dental)" },
+      { id: "pa", ch: "ಪ", stem: "P", label: "ಪ (pa)" },
+      { id: "pha", ch: "ಫ", stem: "Ph", label: "ಫ (pha)" },
+      { id: "ba", ch: "ಬ", stem: "B", label: "ಬ (ba)" },
+      { id: "bha", ch: "ಭ", stem: "Bh", label: "ಭ (bha)" },
+      { id: "ma", ch: "ಮ", stem: "M", label: "ಮ (ma)" },
+      { id: "ya", ch: "ಯ", stem: "Y", label: "ಯ (ya)" },
+      { id: "ra", ch: "ರ", stem: "R", label: "ರ (ra)" },
+      { id: "la", ch: "ಲ", stem: "L", tag: " [soft]", label: "ಲ (la soft)" },
+      { id: "va", ch: "ವ", stem: "V", label: "ವ (va)" },
+      { id: "sha", ch: "ಶ", stem: "Sh", tag: " [palatal]", label: "ಶ (śa palatal)" },
+      { id: "ssha", ch: "ಷ", stem: "Sh", tag: " [retroflex]", label: "ಷ (ṣa retroflex)" },
+      { id: "sa", ch: "ಸ", stem: "S", label: "ಸ (sa)" },
+      { id: "ha", ch: "ಹ", stem: "H", label: "ಹ (ha)" },
+      { id: "lla", ch: "ಳ", stem: "L", tag: " [retroflex]", label: "ಳ (ḷa retroflex)" }
+    ];
+
+    function buildKagunitaCards(consonantId) {
+      if (consonantId === "all") {
+        return KAGUNITA_CONSONANTS.flatMap((c) =>
+          KAGUNITA_SIGNS.map((sign) => ({
+            id: `kg_${c.id}_${sign.key}`,
+            level: "kg",
+            word: c.ch + sign.matra,
+            translit: c.stem + sign.suffix + (c.tag || ""),
+            english: `${c.label} + ${sign.name}`,
+            tip: sign.hint
+          }))
+        );
+      }
+      const c = KAGUNITA_CONSONANTS.find((item) => item.id === consonantId) || KAGUNITA_CONSONANTS[0];
+      return KAGUNITA_SIGNS.map((sign) => ({
+        id: `kg_${c.id}_${sign.key}`,
+        level: "kg",
+        word: c.ch + sign.matra,
+        translit: c.stem + sign.suffix + (c.tag || ""),
+        english: `${c.label} + ${sign.name}`,
+        tip: sign.hint
+      }));
+    }
+
+    // 49 Kannada Varnamala alphabet cards + 100 textbook word cards
+    const defaultCards = [
+      // ALPHABET 1: Swaras (13 Vowels) & Yogavahas (2)
+      { id: "v1_1", level: "v1", word: "ಅ", translit: "A (short)", english: "Short vowel 'a' as in America", tip: "Swara 1 (ಹ್ರಸ್ವ ಸ್ವರ): base shape with an open top curl." },
+      { id: "v1_2", level: "v1", word: "ಆ", translit: "Aa (long)", english: "Long vowel 'aa' as in father", tip: "Swara 2 (ದೀರ್ಘ ಸ್ವರ): adds an outward loop on the right of ಅ." },
+      { id: "v1_3", level: "v1", word: "ಇ", translit: "i (short — like 'in')", english: "Short vowel 'i' as in 'in', 'it', or 'India' (not 'eye')", tip: "Swara 3 (ಹ್ರಸ್ವ ಸ್ವರ): short 'i' sound, two loops linked under a top wave." },
+      { id: "v1_4", level: "v1", word: "ಈ", translit: "Ee (long)", english: "Long vowel 'ee' as in see", tip: "Swara 4 (ದೀರ್ಘ ಸ್ವರ): curved arch with a dot/loop inside." },
+      { id: "v1_5", level: "v1", word: "ಉ", translit: "U (short)", english: "Short vowel 'u' as in put", tip: "Swara 5 (ಹ್ರಸ್ವ ಸ್ವರ): simple curved '3'-like base." },
+      { id: "v1_6", level: "v1", word: "ಊ", translit: "Oo (long)", english: "Long vowel 'oo' as in boot", tip: "Swara 6 (ದೀರ್ಘ ಸ್ವರ): extends ಉ with a double wave on the right." },
+      { id: "v1_7", level: "v1", word: "ಋ", translit: "Ru", english: "Vocalic 'ru' as in Rishi", tip: "Swara 7: rounded hook with a double tail on the right." },
+      { id: "v1_8", level: "v1", word: "ಎ", translit: "e (short — like 'egg')", english: "Short vowel 'e' as in 'egg', 'end', or 'get' (not 'ee')", tip: "Swara 8 (ಹ್ರಸ್ವ ಸ್ವರ): crisp short 'e' sound, open right curve with a top tick." },
+      { id: "v1_9", level: "v1", word: "ಏ", translit: "e (long — like 'say')", english: "Long vowel 'e' as in 'say', 'day', or 'gate' (not 'ai')", tip: "Swara 9 (ದೀರ್ಘ ಸ್ವರ): stretch the 'e' sound as in 'say' — longer upward tail than ಎ." },
+      { id: "v1_10", level: "v1", word: "ಐ", translit: "Ai", english: "Diphthong 'ai' as in aisle", tip: "Swara 10: two joined curves flowing to the bottom right." },
+      { id: "v1_11", level: "v1", word: "ಒ", translit: "O (short)", english: "Short vowel 'o' as in obey", tip: "Swara 11 (ಹ್ರಸ್ವ ಸ್ವರ): compact loop topped by a small bar." },
+      { id: "v1_12", level: "v1", word: "ಓ", translit: "O (long)", english: "Long vowel 'oo/o' as in go", tip: "Swara 12 (ದೀರ್ಘ ಸ್ವರ): stretched rightward tail compared to ಒ." },
+      { id: "v1_13", level: "v1", word: "ಔ", translit: "Au", english: "Diphthong 'au' as in cow", tip: "Swara 13: adds a curled crown (ಔತ್ವ) on top of ಒ." },
+      { id: "v1_14", level: "v1", word: "ಅಂ", translit: "Am", english: "Anusvara — nasal 'm/n' sound", tip: "Yogavaha 1: vowel ಅ followed by the circle ಂ (anusvara)." },
+      { id: "v1_15", level: "v1", word: "ಅಃ", translit: "Aha", english: "Visarga — soft breathy 'h'", tip: "Yogavaha 2: vowel ಅ followed by two dots ಃ (visarga)." },
+
+      // ALPHABET 2: Vargiya Vyanjanas (25) & Avargiya Vyanjanas (9)
+      // Ka-varga (Velar)
+      { id: "v2_1", level: "v2", word: "ಕ", translit: "Ka", english: "Unaspirated 'ka' (throat)", tip: "Ka-varga 1 (ಅಲ್ಪಪ್ರಾಣ): plain 'k' sound with no extra breath." },
+      { id: "v2_2", level: "v2", word: "ಖ", translit: "Kha", english: "Aspirated 'kha' (throat)", tip: "Ka-varga 2 (ಮಹಾಪ್ರಾಣ): breathy 'k-ha' with a closed bottom loop." },
+      { id: "v2_3", level: "v2", word: "ಗ", translit: "Ga", english: "Unaspirated 'ga' (throat)", tip: "Ka-varga 3 (ಅಲ್ಪಪ್ರಾಣ): simple arch opening downward." },
+      { id: "v2_4", level: "v2", word: "ಘ", translit: "Gha", english: "Aspirated 'gha' (throat)", tip: "Ka-varga 4 (ಮಹಾಪ್ರಾಣ): watch the extra lower-left loop vs. ಧ." },
+      { id: "v2_5", level: "v2", word: "ಙ", translit: "Nga", english: "Velar nasal 'nga'", tip: "Ka-varga 5 (ಅನುನಾಸಿಕ): nasal 'ng' as in sing." },
+      // Cha-varga (Palatal)
+      { id: "v2_6", level: "v2", word: "ಚ", translit: "Cha", english: "Unaspirated 'cha' (palate)", tip: "Cha-varga 1 (ಅಲ್ಪಪ್ರಾಣ): rounded bowl with a small top hook." },
+      { id: "v2_7", level: "v2", word: "ಛ", translit: "Chha", english: "Aspirated 'chha' (palate)", tip: "Cha-varga 2 (ಮಹಾಪ್ರಾಣ): adds a crisp stroke underneath ಚ." },
+      { id: "v2_8", level: "v2", word: "ಜ", translit: "Ja", english: "Unaspirated 'ja' (palate)", tip: "Cha-varga 3 (ಅಲ್ಪಪ್ರಾಣ): distinctive wave across the middle." },
+      { id: "v2_9", level: "v2", word: "ಝ", translit: "Jha", english: "Aspirated 'jha' (palate)", tip: "Cha-varga 4 (ಮಹಾಪ್ರಾಣ): look closely for the vertical stem + loop." },
+      { id: "v2_10", level: "v2", word: "ಞ", translit: "Nya", english: "Palatal nasal 'nya'", tip: "Cha-varga 5 (ಅನುನಾಸಿಕ): nasal 'ny' as in canyon." },
+      // Ta-varga (Retroflex — tongue curled back)
+      { id: "v2_11", level: "v2", word: "ಟ", translit: "Ta (retroflex)", english: "Hard 'ṭa' (tongue curled back)", tip: "Retroflex Ta-varga 1: curl tongue tip up against the roof." },
+      { id: "v2_12", level: "v2", word: "ಠ", translit: "Tha (retroflex)", english: "Aspirated hard 'ṭha'", tip: "Retroflex Ta-varga 2: round circle with a center dot." },
+      { id: "v2_13", level: "v2", word: "ಡ", translit: "Da (retroflex)", english: "Hard 'ḍa' (tongue curled back)", tip: "Retroflex Ta-varga 3: sharp S-like curve opening right." },
+      { id: "v2_14", level: "v2", word: "ಢ", translit: "Dha (retroflex)", english: "Aspirated hard 'ḍha'", tip: "Retroflex Ta-varga 4: adds a vertical stroke under ಡ." },
+      { id: "v2_15", level: "v2", word: "ಣ", translit: "Na (retroflex)", english: "Hard 'ṇa' (tongue curled back)", tip: "Retroflex Ta-varga 5: curled-tongue 'n', different from dental ನ." },
+      // Ta-varga (Dental — tongue behind teeth)
+      { id: "v2_16", level: "v2", word: "ತ", translit: "Ta (dental)", english: "Soft 'ta' (tongue touches teeth)", tip: "Dental Ta-varga 1: soft 't' as in Italian." },
+      { id: "v2_17", level: "v2", word: "ಥ", translit: "Tha (dental)", english: "Aspirated soft 'tha'", tip: "Dental Ta-varga 2: center dot + bottom vertical stroke." },
+      { id: "v2_18", level: "v2", word: "ದ", translit: "Da (dental)", english: "Soft 'da' (tongue touches teeth)", tip: "Dental Ta-varga 3: smooth closed loop with a top bar." },
+      { id: "v2_19", level: "v2", word: "ಧ", translit: "Dha (dental)", english: "Aspirated soft 'dha'", tip: "Dental Ta-varga 4: like ದ with a short stroke underneath." },
+      { id: "v2_20", level: "v2", word: "ನ", translit: "Na (dental)", english: "Soft 'na' (tongue touches teeth)", tip: "Dental Ta-varga 5: everyday soft 'n' sound." },
+      // Pa-varga (Labial — lips)
+      { id: "v2_21", level: "v2", word: "ಪ", translit: "Pa", english: "Unaspirated 'pa' (lips)", tip: "Pa-varga 1 (ಅಲ್ಪಪ್ರಾಣ): clean rounded 'p' with no bottom stroke." },
+      { id: "v2_22", level: "v2", word: "ಫ", translit: "Pha", english: "Aspirated 'pha' (lips)", tip: "Pa-varga 2 (ಮಹಾಪ್ರಾಣ): adds a crisp vertical stroke below ಪ." },
+      { id: "v2_23", level: "v2", word: "ಬ", translit: "Ba", english: "Unaspirated 'ba' (lips)", tip: "Pa-varga 3 (ಅಲ್ಪಪ್ರಾಣ): plain 'b' without a bottom stroke." },
+      { id: "v2_24", level: "v2", word: "ಭ", translit: "Bha", english: "Aspirated 'bha' (lips)", tip: "Pa-varga 4 (ಮಹಾಪ್ರಾಣ): adds a vertical stroke beneath ಬ." },
+      { id: "v2_25", level: "v2", word: "ಮ", translit: "Ma", english: "Labial nasal 'ma' (lips)", tip: "Pa-varga 5 (ಅನುನಾಸಿಕ): small lower curl — compare with ಯ." },
+      // Avargiya Vyanjanas (9)
+      { id: "v2_26", level: "v2", word: "ಯ", translit: "Ya", english: "Approximant 'ya' as in yellow", tip: "Avargiya 1: wide loop on the left; don't confuse with ಮ." },
+      { id: "v2_27", level: "v2", word: "ರ", translit: "Ra", english: "Flapped 'ra'", tip: "Avargiya 2: simple round circle with a top bar." },
+      { id: "v2_28", level: "v2", word: "ಲ", translit: "La (soft)", english: "Dental/alveolar 'la'", tip: "Avargiya 3: soft 'l' — distinct from retroflex ಳ." },
+      { id: "v2_29", level: "v2", word: "ವ", translit: "Va", english: "Labiodental 'va/wa'", tip: "Avargiya 4: open bottom curve — compare with ಪ." },
+      { id: "v2_30", level: "v2", word: "ಶ", translit: "Sha (palatal)", english: "Soft palatal 'śa'", tip: "Avargiya 5: open bottom loop; soft 'sh' sound." },
+      { id: "v2_31", level: "v2", word: "ಷ", translit: "Sha (retroflex)", english: "Hard retroflex 'ṣa'", tip: "Avargiya 6: diagonal cross-line inside makes it retroflex." },
+      { id: "v2_32", level: "v2", word: "ಸ", translit: "Sa", english: "Dental 'sa'", tip: "Avargiya 7: clean open curve with top hook." },
+      { id: "v2_33", level: "v2", word: "ಹ", translit: "Ha", english: "Glottal 'ha'", tip: "Avargiya 8: rounded loop opening upward on the right." },
+      { id: "v2_34", level: "v2", word: "ಳ", translit: "La (retroflex)", english: "Hard retroflex 'ḷa'", tip: "Avargiya 9: curl your tongue tip back for the deep Kannada 'ḷ'." },
+      // LEVEL 1: Starter Letters (Base Moolakshara, no vowel signs)
+      { id: "l1_1", level: 1, word: "ರಸ", translit: "Rasa", english: "Juice / Essence", tip: "Aksharabhyasa 1: ರ (ra) + ಸ (sa)." },
+      { id: "l1_2", level: 1, word: "ಗರಗಸ", translit: "Garagasa", english: "Saw (tool)", tip: "Note the repeated ಗ (ga) in positions 1 and 3." },
+      { id: "l1_3", level: 1, word: "ಸರ", translit: "Sara", english: "Necklace / Chain", tip: "Exact reverse of ರಸ: ಸ (sa) first, then ರ (ra)." },
+      { id: "l1_4", level: 1, word: "ದಸರ", translit: "Dasara", english: "Dasara festival", tip: "Three base letters: ದ (da) + ಸ (sa) + ರ (ra)." },
+      { id: "l1_5", level: 1, word: "ಅರಸ", translit: "Arasa", english: "King", tip: "Starts with the first vowel ಅ (a)." },
+      { id: "l1_6", level: 1, word: "ಜನ", translit: "Jana", english: "People", tip: "Aksharabhyasa 2: ಜ (ja) + ನ (na)." },
+      { id: "l1_7", level: 1, word: "ವನ", translit: "Vana", english: "Forest", tip: "Open loop ವ (va) + ನ (na)." },
+      { id: "l1_8", level: 1, word: "ಮರ", translit: "Mara", english: "Tree", tip: "ಮ (ma) has a bottom curl; don't mix it with ಯ (ya)." },
+      { id: "l1_9", level: 1, word: "ಬಸವ", translit: "Basava", english: "Bull", tip: "Unaspirated ಬ (ba) + ಸ (sa) + ವ (va)." },
+      { id: "l1_10", level: 1, word: "ನಗರ", translit: "Nagara", english: "City / Town", tip: "ನ (na) + ಗ (ga) + ರ (ra)." },
+      { id: "l1_11", level: 1, word: "ಪಟ", translit: "Pata", english: "Kite", tip: "Aksharabhyasa 3: ಪ (pa) + ಟ (ta)." },
+      { id: "l1_12", level: 1, word: "ಯಮ", translit: "Yama", english: "Lord of Dharma", tip: "Read left to right: ಯ (ya) comes first, then ಮ (ma)." },
+      { id: "l1_13", level: 1, word: "ಉಡ", translit: "Uda", english: "Monitor lizard", tip: "Vowel ಉ (u) + retroflex ಡ (da)." },
+      { id: "l1_14", level: 1, word: "ಚಮಚ", translit: "Chamacha", english: "Spoon", tip: "ಚ (cha) repeats at the start and end." },
+      { id: "l1_15", level: 1, word: "ಕಡಗ", translit: "Kadaga", english: "Bangle / Bracelet", tip: "Aksharabhyasa 4: ಕ (ka) + ಡ (da) + ಗ (ga)." },
+      { id: "l1_16", level: 1, word: "ತಬಲ", translit: "Tabala", english: "Tabla (drums)", tip: "ತ (ta) + ಬ (ba) + ಲ (la)." },
+      { id: "l1_17", level: 1, word: "ನಳ", translit: "Nala", english: "Water tap", tip: "Retroflex ಳ (ḷa) curls the tongue back." },
+      { id: "l1_18", level: 1, word: "ಓಟ", translit: "Ota", english: "Race / Running", tip: "Long vowel ಓ (o) + ಟ (ta)." },
+      { id: "l1_19", level: 1, word: "ಹಯ", translit: "Haya", english: "Horse", tip: "Aksharabhyasa 6: ಹ (ha) + ಯ (ya)." },
+      { id: "l1_20", level: 1, word: "ಶರ", translit: "Shara", english: "Arrow", tip: "Palatal ಶ (śa) gives a soft 'sh' sound." },
+
+      // LEVEL 2: Aspirated, Retroflex & Anusvara/Visarga
+      { id: "l2_1", level: 2, word: "ಧನ", translit: "Dhana", english: "Wealth / Money", tip: "Aspirated ಧ (dha) has a vertical stroke below." },
+      { id: "l2_2", level: 2, word: "ಘನ", translit: "Ghana", english: "Solid / Grand", tip: "ಘ (gha) has a lower left loop — compare carefully with ಧ (dha)." },
+      { id: "l2_3", level: 2, word: "ಧವಳ", translit: "Dhavala", english: "Pure white / Bright", tip: "ಧ (dha) + ವ (va) + retroflex ಳ (ḷa)." },
+      { id: "l2_4", level: 2, word: "ರಥ", translit: "Ratha", english: "Chariot", tip: "Aspirated ಥ (tha) adds a dot in the center + bottom stroke." },
+      { id: "l2_5", level: 2, word: "ಭಟ", translit: "Bhata", english: "Soldier / Warrior", tip: "Aspirated ಭ (bha) adds a crisp vertical line under ಬ." },
+      { id: "l2_6", level: 2, word: "ಭರ", translit: "Bhara", english: "Full / Speed / Rush", tip: "Read carefully: ಭ (bha), not plain ಬ (ba)." },
+      { id: "l2_7", level: 2, word: "ಭವನ", translit: "Bhavana", english: "Building / Mansion", tip: "ಭ (bha) + ವ (va) + ನ (na)." },
+      { id: "l2_8", level: 2, word: "ಕಥನ", translit: "Kathana", english: "Narration / Story", tip: "Middle letter is aspirated ಥ (tha)." },
+      { id: "l2_9", level: 2, word: "ಥಳಥಳ", translit: "Thalathala", english: "Glittering / Shining", tip: "Repeated ಥ (tha) + ಳ (ḷa)." },
+      { id: "l2_10", level: 2, word: "ಢಣಢಣ", translit: "Dhanadhana", english: "Clang of a bell", tip: "Aspirated retroflex ಢ (ḍha) + ಣ (ṇa)." },
+      { id: "l2_11", level: 2, word: "ಘಟ", translit: "Ghata", english: "Pot / Vessel", tip: "Aksharabhyasa 9: aspirated ಘ (gha) + ಟ (ta)." },
+      { id: "l2_12", level: 2, word: "ಜಠರ", translit: "Jathara", english: "Stomach / Belly", tip: "Middle letter is aspirated retroflex ಠ (ṭha) with a dot." },
+      { id: "l2_13", level: 2, word: "ಫಲ", translit: "Phala", english: "Fruit / Result", tip: "Aspirated ಫ (pha) adds the bottom stroke to ಪ." },
+      { id: "l2_14", level: 2, word: "ಖಗ", translit: "Khaga", english: "Bird", tip: "Aspirated ಖ (kha) + ಗ (ga)." },
+      { id: "l2_15", level: 2, word: "ಋಣ", translit: "Runa", english: "Debt / Obligation", tip: "Vowel ಋ (ṛ) + retroflex ಣ (ṇa)." },
+      { id: "l2_16", level: 2, word: "ಛಲ", translit: "Chhala", english: "Determination / Grudge", tip: "Aspirated ಛ (chha) + ಲ (la)." },
+      { id: "l2_17", level: 2, word: "ಕಣ", translit: "Kana", english: "Threshing floor / Particle", tip: "Watch retroflex ಣ (ṇa) vs. dental ನ (na)." },
+      { id: "l2_18", level: 2, word: "ಶಪಥ", translit: "Shapatha", english: "Oath / Vow", tip: "Ends with aspirated ಥ (tha)." },
+      { id: "l2_19", level: 2, word: "ಅಂಕಣ", translit: "Ankana", english: "Courtyard / Column", tip: "The circle ಂ (anusvara) adds the 'n' nasal sound." },
+      { id: "l2_20", level: 2, word: "ಅಂತಃಪುರ", translit: "Antahpura", english: "Inner palace", tip: "The two dots ಃ (visarga) add a soft 'h' breath." },
+
+      // LEVEL 3: Gunitakshara (Kagunita vowel signs)
+      { id: "l3_1", level: 3, word: "ಕಾಗೆ", translit: "Kage", english: "Crow", tip: "ಇಳಿ (ಾ) stretches ಕ into 'kaa'; ಎತ್ವ (ೆ) makes ಗೆ 'ge'." },
+      { id: "l3_2", level: 3, word: "ಕಿಟಕಿ", translit: "Kitaki", english: "Window", tip: "ಗುಡಿಸು (ಿ) gives the short 'i' sound in ಕಿ (ki)." },
+      { id: "l3_3", level: 3, word: "ಕೀಟ", translit: "Keeta", english: "Insect", tip: "ಗುಡಿಸಿನ ದೀರ್ಘ (ೀ) stretches it into long 'kee'." },
+      { id: "l3_4", level: 3, word: "ಕುರಿ", translit: "Kuri", english: "Sheep", tip: "ಕೊಂಬು (ು) adds the short 'u' sound to ಕ." },
+      { id: "l3_5", level: 3, word: "ಕೂಸು", translit: "Koosu", english: "Baby / Child", tip: "ಕೊಂಬಿನಿಳಿ (ೂ) stretches into long 'koo'." },
+      { id: "l3_6", level: 3, word: "ಕೃಷಿ", translit: "Krushi", english: "Agriculture / Farming", tip: "ವಟ್ರಸುಳಿ (ೃ) underneath gives the 'ru/ṛ' sound." },
+      { id: "l3_7", level: 3, word: "ಕೆರೆ", translit: "Kere", english: "Lake / Tank", tip: "Short ಎತ್ವ (ೆ) gives 'ke' and 're'." },
+      { id: "l3_8", level: 3, word: "ಕೇಸರಿ", translit: "Kesari", english: "Lion / Saffron", tip: "Long ಏತ್ವ (ೇ) stretches 'ke' into 'kee/kay'." },
+      { id: "l3_9", level: 3, word: "ಕೈ", translit: "Kai", english: "Hand", tip: "ಐತ್ವ (ೈ) adds the 'ai' diphthong sound." },
+      { id: "l3_10", level: 3, word: "ಕೊಡ", translit: "Koda", english: "Water pot", tip: "Short ಒತ್ವ (ೊ) gives 'ko'." },
+      { id: "l3_11", level: 3, word: "ಕೋತಿ", translit: "Koti", english: "Monkey", tip: "Long ಓತ್ವ (ೋ) stretches into 'koo/ko'." },
+      { id: "l3_12", level: 3, word: "ಕೌದಿ", translit: "Kaudhi", english: "Patchwork quilt", tip: "ಔತ್ವ (ೌ) gives the 'au' sound." },
+      { id: "l3_13", level: 3, word: "ದೀಪ", translit: "Deepa", english: "Lamp", tip: "Long ದೀ (dee) + ಪ (pa)." },
+      { id: "l3_14", level: 3, word: "ನಾಯಿ", translit: "Naayi", english: "Dog", tip: "Long ನಾ (naa) + short ಯಿ (yi)." },
+      { id: "l3_15", level: 3, word: "ಗಿಳಿ", translit: "Gili", english: "Parrot", tip: "Short ಗಿ (gi) + retroflex ಳಿ (ḷi)." },
+      { id: "l3_16", level: 3, word: "ಹುಲಿ", translit: "Huli", english: "Tiger", tip: "ಹು (hu) + ಲಿ (li)." },
+      { id: "l3_17", level: 3, word: "ಗೃಹ", translit: "Gruha", english: "House / Home", tip: "Look for the small ೃ (vatrasuli) hook under ಗ." },
+      { id: "l3_18", level: 3, word: "ಮೇಕೆ", translit: "Meke", english: "Goat", tip: "Long ಮೇ (me) + short ಕೆ (ke)." },
+      { id: "l3_19", level: 3, word: "ಸೈನಿಕ", translit: "Sainika", english: "Soldier", tip: "Starts with ಐತ್ವ: ಸೈ (sai)." },
+      { id: "l3_20", level: 3, word: "ನೌಕೆ", translit: "Nauke", english: "Ship / Boat", tip: "Starts with ಔತ್ವ: ನೌ (nau)." },
+
+      // LEVEL 4: Ottakshara (Consonant Clusters)
+      { id: "l4_1", level: 4, word: "ಹಕ್ಕಿ", translit: "Hakki", english: "Bird", tip: "Sajatiya (same) cluster: ಕ + ಕ ottakshara (ಕ್ಕ)." },
+      { id: "l4_2", level: 4, word: "ಮಗ್ಗ", translit: "Magga", english: "Loom", tip: "Doubled ಗ (ಗ್ಗ) — hold the 'gg' sound briefly." },
+      { id: "l4_3", level: 4, word: "ಹಚ್ಚೆ", translit: "Hachche", english: "Tattoo", tip: "Doubled ಚ (ಚ್ಚೆ) gives a crisp 'chch' stop." },
+      { id: "l4_4", level: 4, word: "ಅಜ್ಜ", translit: "Ajja", english: "Grandfather", tip: "Doubled ಜ (ಜ್ಜ)." },
+      { id: "l4_5", level: 4, word: "ಬೊಟ್ಟು", translit: "Bottu", english: "Bindhi / Dot", tip: "Doubled ಟ (ಟ್ಟು) with short ಕೊಂಬು." },
+      { id: "l4_6", level: 4, word: "ಗಡ್ಡ", translit: "Gadda", english: "Beard / Chin", tip: "Doubled ಡ (ಡ್ಡ)." },
+      { id: "l4_7", level: 4, word: "ಕತ್ತೆ", translit: "Katte", english: "Donkey", tip: "Doubled ತ (ತ್ತೆ) — soft dental 'tt'." },
+      { id: "l4_8", level: 4, word: "ಹದ್ದು", translit: "Haddu", english: "Eagle / Kite", tip: "Doubled ದ (ದ್ದು)." },
+      { id: "l4_9", level: 4, word: "ಕನ್ನಡಿ", translit: "Kannadi", english: "Mirror", tip: "Doubled ನ (ನ್ನ) + retroflex ಡಿ (ḍi)." },
+      { id: "l4_10", level: 4, word: "ಕಪ್ಪೆ", translit: "Kappe", english: "Frog", tip: "Doubled ಪ (ಪ್ಪೆ)." },
+      { id: "l4_11", level: 4, word: "ಕಬ್ಬು", translit: "Kabbu", english: "Sugarcane", tip: "Doubled ಬ (ಬ್ಬು)." },
+      { id: "l4_12", level: 4, word: "ಕಮ್ಮಾರ", translit: "Kammara", english: "Blacksmith", tip: "Subscript ಮ (ಮ್ಮಾ) looks different from the top ಮ." },
+      { id: "l4_13", level: 4, word: "ವಿಜ್ಞಾನ", translit: "Vijnana", english: "Science", tip: "Vijatiya (mixed) cluster: ಜ + ಞ (ಜ್ಞಾ)." },
+      { id: "l4_14", level: 4, word: "ಸತ್ಕಾರ", translit: "Satkara", english: "Hospitality / Honor", tip: "Read top first (ತ), then bottom subscript (ಕ)." },
+      { id: "l4_15", level: 4, word: "ಶಬ್ದ", translit: "Shabda", english: "Sound / Noise", tip: "Top letter ಬ (ba) + bottom subscript ದ (da) = ಬ್ದ." },
+      { id: "l4_16", level: 4, word: "ಸ್ವಚ್ಛ", translit: "Swachchha", english: "Clean", tip: "Two clusters: ಸ್ವ (swa) + ಚ್ಛ (chchha)." },
+      { id: "l4_17", level: 4, word: "ನಿಶ್ಚಯ", translit: "Nishchaya", english: "Decision", tip: "ಶ (sha) + ಚ subscript (ಶ್ಚ)." },
+      { id: "l4_18", level: 4, word: "ಪುಸ್ತಕ", translit: "Pustaka", english: "Book", tip: "ಸ (sa) + ತ subscript (ಸ್ತ) = 'sta'." },
+      { id: "l4_19", level: 4, word: "ಪ್ರತಿಭೆ", translit: "Pratibhe", english: "Talent", tip: "The curved ರ-ottakshara under ಪ makes 'pra'." },
+      { id: "l4_20", level: 4, word: "ದ್ರಾಕ್ಷಿ", translit: "Drakshi", english: "Grapes", tip: "Two mixed clusters: ದ್ರಾ (draa) + ಕ್ಷಿ (kshi)." },
+
+      // LEVEL 5: Fluent Reading (Class 2 First Language Part 1)
+      { id: "l5_1", level: 5, word: "ಬೆಂಗಳೂರು", translit: "Bengaluru", english: "Bengaluru city", tip: "From Lesson 4: Kempegowdara Kanasu." },
+      { id: "l5_2", level: 5, word: "ಕರ್ನಾಟಕ", translit: "Karnataka", english: "Karnataka state", tip: "Notice the arkavattu (ರ್ನಾ) sign on the right side." },
+      { id: "l5_3", level: 5, word: "ರಾಜಧಾನಿ", translit: "Rajadhani", english: "Capital city", tip: "Includes aspirated ಧಾ (dhaa) in the middle." },
+      { id: "l5_4", level: 5, word: "ಸಾಮ್ರಾಜ್ಯ", translit: "Samrajya", english: "Empire", tip: "Two clusters: ಮ್ರಾ (mraa) and ಜ್ಯ (jya)." },
+      { id: "l5_5", level: 5, word: "ಬುದ್ಧಿವಂತಿಕೆ", translit: "Buddhivantike", english: "Intelligence / Wisdom", tip: "Break it down: ಬು + ದ್ಧಿ + ವಂ + ತಿ + ಕೆ." },
+      { id: "l5_6", level: 5, word: "ಸಂತೋಷ", translit: "Santosha", english: "Happiness", tip: "Ends with retroflex ಶ/ಷ: here it's ಷ (sha)." },
+      { id: "l5_7", level: 5, word: "ವ್ಯಾಪಾರ", translit: "Vyapara", english: "Trade / Business", tip: "From Lesson 6 (Sante): ವ + ಯ-ottakshara = ವ್ಯಾ." },
+      { id: "l5_8", level: 5, word: "ಧಾನ್ಯ", translit: "Dhanya", english: "Grains / Cereals", tip: "Aspirated ಧಾ (dhaa) + mixed cluster ನ್ಯ (nya)." },
+      { id: "l5_9", level: 5, word: "ಸಲಕರಣೆ", translit: "Salakarane", english: "Tools / Equipment", tip: "Five clean syllables: ಸ-ಲ-ಕ-ರ-ಣೆ." },
+      { id: "l5_10", level: 5, word: "ಮನೋರಂಜನೆ", translit: "Manoranjane", english: "Entertainment", tip: "Long ನೋ (no) + anusvara ರಂ (ram)." },
+      { id: "l5_11", level: 5, word: "ತಣ್ಣನೆ", translit: "Tannane", english: "Cool / Chilly", tip: "From Lesson 5: doubled retroflex ಣ (ಣ್ಣ)." },
+      { id: "l5_12", level: 5, word: "ಪರಿಮಳ", translit: "Parimala", english: "Fragrance", tip: "Watch the final retroflex ಳ (ḷa)." },
+      { id: "l5_13", level: 5, word: "ಉಪಕಾರ", translit: "Upakara", english: "Help / Favor", tip: "Four syllables: ಉ-ಪ-ಕಾ-ರ." },
+      { id: "l5_14", level: 5, word: "ಅನಿವಾರ್ಯ", translit: "Anivarya", english: "Inevitable / Essential", tip: "From Lesson 7 (Arive Guru): arkavattu on ಯ (ರ್ಯ)." },
+      { id: "l5_15", level: 5, word: "ಸ್ಪರ್ಧೆ", translit: "Spardhe", english: "Competition", tip: "From Lesson 3 (Geletana): ಸ್ಪ (spa) + ರ್ಧೆ (rdhe)." },
+      { id: "l5_16", level: 5, word: "ತೀರ್ಮಾನ", translit: "Teermana", english: "Decision / Verdict", tip: "Long ತೀ (tee) + arkavattu ರ್ಮಾ (rmaa)." },
+      { id: "l5_17", level: 5, word: "ಆಲೋಚನೆ", translit: "Alochane", english: "Thought / Idea", tip: "Long ಆ (aa) + long ಲೋ (lo)." },
+      { id: "l5_18", level: 5, word: "ವಿಶೇಷತೆ", translit: "Visheshate", english: "Speciality", tip: "First is palatal ಶೇ (śe), second is retroflex ಷ (sha)." },
+      { id: "l5_19", level: 5, word: "ಧನ್ಯವಾದ", translit: "Dhanyavada", english: "Thank you", tip: "Starts with aspirated ಧ (dha) + cluster ನ್ಯ (nya)." },
+      { id: "l5_20", level: 5, word: "ಪ್ರಜಾಪ್ರೇಮ", translit: "Prajaprema", english: "Love for citizens", tip: "Two ರ-ottakshara clusters: ಪ್ರ (pra) and ಪ್ರೇ (pre)." }
+    ];
+
+
+    // App State
+    let customCards = loadJSON(CUSTOM_CARDS_KEY, []);
+    let progress = loadJSON(PROGRESS_KEY, {});
+    let appMode = "home"; // "home" | "learn" | "recall" | "practice"
+    let activeLevel = "v1"; // "v1" | "v2" | "kg" | "1".."5" | "all"
+    let activeKgConsonant = "all";
+    let filterMode = "all"; // practice filter: "all" | "practice"
+
+    let deckOrder = [];
+    let currentIndex = 0;
+
+    // Recall session state (always 15 random cards)
+    let recallDeck = [];
+    let recallIndex = 0;
+    let recallRevealed = false;
+    let recallResults = {}; // cardId -> "got_it" | "practice"
+    let recallFinished = false;
+    let recallHistory = loadJSON(RECALL_HISTORY_KEY, {});
+    let lastRecallOrderKey = "";
+
+    // Practice MCQ state
+    let currentChoices = [];
+    let selectedChoiceIndex = null;
+    let streak = 0;
+    let toastTimer = null;
+
+    // Elements
+    const homeView = document.getElementById("homeView");
+    const workspaceView = document.getElementById("workspaceView");
+    const homeMasteryStat = document.getElementById("homeMasteryStat");
+    const goLearnBtn = document.getElementById("goLearnBtn");
+    const goRecallBtn = document.getElementById("goRecallBtn");
+    const goPracticeBtn = document.getElementById("goPracticeBtn");
+    const homeAddCardBtn = document.getElementById("homeAddCardBtn");
+    const homeBackBtn = document.getElementById("homeBackBtn");
+    const modeIndicator = document.getElementById("modeIndicator");
+    const mainEl = document.querySelector("main");
+    const workspaceSidebar = document.getElementById("workspaceSidebar");
+    const levelToggleBtn = document.getElementById("levelToggleBtn");
+    const levelToggleText = document.getElementById("levelToggleText");
+    const levelToggleAction = document.getElementById("levelToggleAction");
+    const levelToggleArrow = document.getElementById("levelToggleArrow");
+    const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+
+    const levelsGrid = document.getElementById("levelsGrid");
+    const levelInfoTitle = document.getElementById("levelInfoTitle");
+    const levelInfoDesc = document.getElementById("levelInfoDesc");
+    const kgBar = document.getElementById("kgBar");
+    const kgChips = document.getElementById("kgChips");
+    const kgActiveLabel = document.getElementById("kgActiveLabel");
+
+    const gotItCount = document.getElementById("gotItCount");
+    const practiceCount = document.getElementById("practiceCount");
+    const newRecallSetBtn = document.getElementById("newRecallSetBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const practiceFilterRow = document.getElementById("practiceFilterRow");
+    const tabAll = document.getElementById("tabAll");
+    const tabPractice = document.getElementById("tabPractice");
+    const addCardBtn = document.getElementById("addCardBtn");
+
+    const cardCounter = document.getElementById("cardCounter");
+    const rightMetaLabel = document.getElementById("rightMetaLabel");
+    const progressBar = document.getElementById("progressBar");
+
+    // Learn elements
+    const learnCardSection = document.getElementById("learnCardSection");
+    const learnLevelTag = document.getElementById("learnLevelTag");
+    const learnIdBadge = document.getElementById("learnIdBadge");
+    const learnReportId = document.getElementById("learnReportId");
+    const learnStatusBadge = document.getElementById("learnStatusBadge");
+    const learnWord = document.getElementById("learnWord");
+    const learnTranslit = document.getElementById("learnTranslit");
+    const learnEnglish = document.getElementById("learnEnglish");
+    const learnTip = document.getElementById("learnTip");
+    const learnPracticeBtn = document.getElementById("learnPracticeBtn");
+    const learnGotItBtn = document.getElementById("learnGotItBtn");
+    const learnCompleteBanner = document.getElementById("learnCompleteBanner");
+    const learnCompleteTitle = document.getElementById("learnCompleteTitle");
+    const learnGoRecallBtn = document.getElementById("learnGoRecallBtn");
+    const learnNextLevelBtn = document.getElementById("learnNextLevelBtn");
+
+    // Recall elements
+    const recallCardSection = document.getElementById("recallCardSection");
+    const recallActiveView = document.getElementById("recallActiveView");
+    const recallSummaryView = document.getElementById("recallSummaryView");
+    const recallLevelTag = document.getElementById("recallLevelTag");
+    const recallIdBadge = document.getElementById("recallIdBadge");
+    const recallReportId = document.getElementById("recallReportId");
+    const recallStatusBadge = document.getElementById("recallStatusBadge");
+    const recallTapArea = document.getElementById("recallTapArea");
+    const recallWord = document.getElementById("recallWord");
+    const recallPromptHint = document.getElementById("recallPromptHint");
+    const revealRecallBtn = document.getElementById("revealRecallBtn");
+    const recallAnswerBox = document.getElementById("recallAnswerBox");
+    const recallTranslit = document.getElementById("recallTranslit");
+    const recallEnglish = document.getElementById("recallEnglish");
+    const recallTip = document.getElementById("recallTip");
+    const recallRateRow = document.getElementById("recallRateRow");
+    const recallNeedPracticeBtn = document.getElementById("recallNeedPracticeBtn");
+    const recallGotItBtn = document.getElementById("recallGotItBtn");
+    const summaryGoodCount = document.getElementById("summaryGoodCount");
+    const summaryBadCount = document.getElementById("summaryBadCount");
+    const summaryNewSetBtn = document.getElementById("summaryNewSetBtn");
+    const summaryPracticeBtn = document.getElementById("summaryPracticeBtn");
+    const summaryNextLevelBtn = document.getElementById("summaryNextLevelBtn");
+
+    // Practice elements
+    const practiceCardSection = document.getElementById("practiceCardSection");
+    const activeCardView = document.getElementById("activeCardView");
+    const emptyPracticeView = document.getElementById("emptyPracticeView");
+    const cardLevelTag = document.getElementById("cardLevelTag");
+    const practiceIdBadge = document.getElementById("practiceIdBadge");
+    const practiceReportId = document.getElementById("practiceReportId");
+    const cardStatusBadge = document.getElementById("cardStatusBadge");
+    const frontWord = document.getElementById("frontWord");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const feedbackPanel = document.getElementById("feedbackPanel");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackDetail = document.getElementById("feedbackDetail");
+    const backToAllBtn = document.getElementById("backToAllBtn");
+    const practiceCompleteBanner = document.getElementById("practiceCompleteBanner");
+    const practiceCompleteTitle = document.getElementById("practiceCompleteTitle");
+    const practiceGoRecallBtn = document.getElementById("practiceGoRecallBtn");
+    const practiceNextLevelBtn = document.getElementById("practiceNextLevelBtn");
+
+    const navRow = document.getElementById("navRow");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const toast = document.getElementById("toast");
+    const hintLine = document.getElementById("hintLine");
+
+    // Modal elements
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const addCardForm = document.getElementById("addCardForm");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const inputLevel = document.getElementById("inputLevel");
+    const inputKannada = document.getElementById("inputKannada");
+    const inputTranslit = document.getElementById("inputTranslit");
+    const inputEnglish = document.getElementById("inputEnglish");
+    const inputTip = document.getElementById("inputTip");
+    const formError = document.getElementById("formError");
+
+    // Feedback modal elements
+    const appVersionLabel = document.getElementById("appVersionLabel");
+    const homeFeedbackBtn = document.getElementById("homeFeedbackBtn");
+    const learnReportBtn = document.getElementById("learnReportBtn");
+    const recallReportBtn = document.getElementById("recallReportBtn");
+    const practiceReportBtn = document.getElementById("practiceReportBtn");
+    const feedbackModalBackdrop = document.getElementById("feedbackModalBackdrop");
+    const feedbackForm = document.getElementById("feedbackForm");
+    const closeFeedbackBtn = document.getElementById("closeFeedbackBtn");
+    const fbContextBox = document.getElementById("fbContextBox");
+    const fbType = document.getElementById("fbType");
+    const fbMessage = document.getElementById("fbMessage");
+    const fbError = document.getElementById("fbError");
+    const fbNote = document.getElementById("fbNote");
+    const copyFeedbackBtn = document.getElementById("copyFeedbackBtn");
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function shuffleArray(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function getAllCards() {
+      return [...defaultCards, ...buildKagunitaCards("all"), ...customCards];
+    }
+
+    function getCardsForLevel(levelId) {
+      if (levelId === "kg") {
+        const customKg = customCards.filter((c) => String(c.level) === "kg");
+        return [...buildKagunitaCards(activeKgConsonant), ...customKg];
+      }
+      const all = getAllCards();
+      if (levelId === "all") return all;
+      return all.filter((c) => String(c.level) === String(levelId));
+    }
+
+    function rebuildDeckOrder(shouldShuffle = false) {
+      const base = getCardsForLevel(activeLevel);
+      deckOrder = shouldShuffle ? shuffleArray(base) : [...base];
+    }
+
+    function getActivePracticeDeck() {
+      if (filterMode === "practice") {
+        return deckOrder.filter((c) => progress[c.id] === "practice");
+      }
+      return deckOrder;
+    }
+
+    function getRecallDeckKey() {
+      return activeLevel === "kg" ? `kg_${activeKgConsonant}` : activeLevel;
+    }
+
+    function startNewRecallSet(showNotice = false) {
+      const pool = getCardsForLevel(activeLevel);
+      const deckKey = getRecallDeckKey();
+      const targetSize = Math.min(RECALL_SET_SIZE, pool.length);
+
+      let chosen = [];
+      let toastMsg = "";
+
+      if (pool.length <= RECALL_SET_SIZE) {
+        // Small deck (e.g., V1 Vowels or single Kagunita consonant has 15 cards total):
+        // guarantee a different shuffled order than the previous set.
+        let attempts = 0;
+        do {
+          chosen = shuffleArray(pool);
+          attempts += 1;
+        } while (chosen.map((c) => c.id).join(",") === lastRecallOrderKey && attempts < 6);
+        toastMsg = `Deck has ${pool.length} cards total — reshuffled in a new order!`;
+      } else {
+        // Larger deck (V2: 34, KG All 34: 510, L1-L5: 20, ALL: 659):
+        // prioritize unseen cards so new sets don't repeat recent cards.
+        const prevSeen = new Set(Array.isArray(recallHistory[deckKey]) ? recallHistory[deckKey] : []);
+        const unseen = pool.filter((c) => !prevSeen.has(c.id));
+
+        if (unseen.length >= targetSize) {
+          chosen = shuffleArray(unseen).slice(0, targetSize);
+          const nextSeen = [...prevSeen, ...chosen.map((c) => c.id)];
+          recallHistory[deckKey] = nextSeen.length >= pool.length ? chosen.map((c) => c.id) : nextSeen;
+          toastMsg = `${chosen.length} brand-new cards (no repeats)!`;
+        } else {
+          // Draw all remaining unseen cards first, then start a fresh cycle to fill up to 15.
+          const firstPart = shuffleArray(unseen);
+          const needed = targetSize - firstPart.length;
+          const firstPartIds = new Set(firstPart.map((c) => c.id));
+          const remainderPool = pool.filter((c) => !firstPartIds.has(c.id));
+          const topUp = shuffleArray(remainderPool).slice(0, needed);
+          chosen = shuffleArray([...firstPart, ...topUp]);
+          recallHistory[deckKey] = topUp.map((c) => c.id);
+          toastMsg = firstPart.length > 0
+            ? `New cycle started (${firstPart.length} remaining + ${topUp.length} fresh)!`
+            : `Fresh set of ${chosen.length} random cards!`;
+        }
+        saveJSON(RECALL_HISTORY_KEY, recallHistory);
+      }
+
+      recallDeck = chosen;
+      lastRecallOrderKey = chosen.map((c) => c.id).join(",");
+      recallIndex = 0;
+      recallRevealed = false;
+      recallResults = {};
+      recallFinished = false;
+      if (showNotice) showToast(toastMsg);
+      render();
+    }
+
+    function generateChoicesForCard(card) {
+      const sourcePool = String(card.level) === "kg" && activeLevel === "kg"
+        ? getCardsForLevel("kg")
+        : getAllCards().filter((c) => String(c.level) === String(card.level));
+      const sameLevelPool = sourcePool
+        .filter((c) => c.id !== card.id)
+        .map((c) => c.translit);
+
+      let uniquePool = [...new Set(sameLevelPool)].filter((t) => t && t !== card.translit);
+
+      if (uniquePool.length < 3) {
+        const fallbackPool = getAllCards()
+          .filter((c) => c.id !== card.id)
+          .map((c) => c.translit);
+        uniquePool = [...new Set([...uniquePool, ...fallbackPool])].filter((t) => t && t !== card.translit);
+      }
+
+      const wrongChoices = shuffleArray(uniquePool)
+        .slice(0, 3)
+        .map((text) => ({ text, isCorrect: false }));
+
+      return shuffleArray([{ text: card.translit, isCorrect: true }, ...wrongChoices]);
+    }
+
+    // Clean, human-readable permanent card index (e.g., #V1-01, #KG-KA-AA, #L3-07)
+    function formatCardIndex(card) {
+      if (!card || !card.id) return "#CARD";
+      const raw = String(card.id);
+      if (raw.startsWith("custom_")) {
+        return `#CUSTOM-${raw.slice(-4)}`;
+      }
+      const m = raw.match(/^(v1|v2|l[1-5])_(\d+)$/i);
+      if (m) {
+        return `#${m[1].toUpperCase()}-${String(m[2]).padStart(2, "0")}`;
+      }
+      return `#${raw.replace(/_/g, "-").toUpperCase()}`;
+    }
+
+    function setStatusBadge(el, cardId) {
+      const status = progress[cardId];
+      if (status === "got_it") {
+        el.textContent = "Mastered";
+        el.className = "status-badge status-mastered";
+      } else if (status === "practice") {
+        el.textContent = "Practice";
+        el.className = "status-badge status-practice";
+      } else {
+        el.className = "status-badge hidden";
+      }
+    }
+
+    function renderHome() {
+      const all = getAllCards();
+      const mastered = all.filter((c) => progress[c.id] === "got_it").length;
+      homeMasteryStat.innerHTML = `Mastered: <strong>${mastered} / ${all.length}</strong>`;
+    }
+
+    function renderLevels() {
+      levelsGrid.innerHTML = "";
+      LEVELS.forEach((lvl) => {
+        const lvlCards = getCardsForLevel(lvl.id);
+        const mastered = lvlCards.filter((c) => progress[c.id] === "got_it").length;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "level-btn" + (activeLevel === lvl.id ? " active" : "");
+
+        const top = document.createElement("div");
+        top.className = "level-btn-top";
+
+        const short = document.createElement("span");
+        short.textContent = lvl.short;
+
+        const count = document.createElement("span");
+        count.className = "level-count";
+        count.textContent = `${mastered}/${lvlCards.length}`;
+
+        top.appendChild(short);
+        top.appendChild(count);
+
+        const name = document.createElement("div");
+        name.className = "level-name";
+        name.textContent = lvl.label;
+
+        btn.appendChild(top);
+        btn.appendChild(name);
+        btn.addEventListener("click", () => selectLevel(lvl.id));
+        levelsGrid.appendChild(btn);
+      });
+
+      const meta = LEVELS.find((l) => l.id === activeLevel) || LEVELS[0];
+      levelInfoTitle.textContent = meta.title;
+      levelInfoDesc.textContent = meta.desc;
+      levelToggleText.textContent = `${meta.short} · ${meta.label}`;
+      kgBar.classList.toggle("hidden", activeLevel !== "kg");
+      if (activeLevel === "kg") {
+        renderKgChips();
+      }
+    }
+
+    function render() {
+      if (appMode === "home") {
+        homeView.classList.remove("hidden");
+        workspaceView.classList.add("hidden");
+        mainEl.classList.remove("workspace-wide");
+        setDrawerOpen(false);
+        renderHome();
+        return;
+      }
+
+      homeView.classList.add("hidden");
+      workspaceView.classList.remove("hidden");
+      mainEl.classList.add("workspace-wide");
+      renderLevels();
+
+      const levelCards = getCardsForLevel(activeLevel);
+      const masteredInLevel = levelCards.filter((c) => progress[c.id] === "got_it").length;
+      const practiceInLevel = levelCards.filter((c) => progress[c.id] === "practice").length;
+      gotItCount.textContent = `${masteredInLevel}/${levelCards.length}`;
+      practiceCount.textContent = practiceInLevel;
+
+      // Update mode pills and visible section
+      modeIndicator.className = `mode-indicator ${appMode}`;
+      modeIndicator.textContent =
+        appMode === "learn" ? "Learn · Answers shown" :
+        appMode === "recall" ? "Recall · 15 random" :
+        "Practice · MCQ test";
+
+      newRecallSetBtn.classList.toggle("hidden", appMode !== "recall");
+      shuffleBtn.classList.toggle("hidden", appMode === "recall");
+      practiceFilterRow.classList.toggle("hidden", appMode !== "practice");
+
+      learnCardSection.classList.toggle("hidden", appMode !== "learn");
+      recallCardSection.classList.toggle("hidden", appMode !== "recall");
+      practiceCardSection.classList.toggle("hidden", appMode !== "practice");
+
+      progressBar.className = `progress-fill ${appMode}`;
+
+      if (appMode === "learn") {
+        renderLearn();
+      } else if (appMode === "recall") {
+        renderRecall();
+      } else {
+        renderPractice();
+      }
+    }
+
+    function renderLearn() {
+      navRow.classList.remove("hidden");
+      hintLine.innerHTML = 'Keys: <kbd>←</kbd> <kbd>→</kbd> navigate · All English equivalents shown';
+      rightMetaLabel.textContent = "Study mode";
+
+      if (deckOrder.length === 0) return;
+      currentIndex = Math.max(0, Math.min(currentIndex, deckOrder.length - 1));
+      const card = deckOrder[currentIndex];
+      const lvlMeta = LEVELS.find((l) => l.id === String(card.level));
+
+      learnLevelTag.textContent = lvlMeta ? `${lvlMeta.short} · ${lvlMeta.label}` : "Custom";
+      const learnCode = formatCardIndex(card);
+      learnIdBadge.textContent = learnCode;
+      learnReportId.textContent = learnCode;
+      learnWord.textContent = card.word;
+      learnTranslit.textContent = card.translit;
+      learnEnglish.textContent = card.english || "Kannada practice item";
+      learnTip.textContent = card.tip || "Read each Kannada letter and vowel sign carefully.";
+      setStatusBadge(learnStatusBadge, card.id);
+
+      cardCounter.textContent = `Card ${currentIndex + 1} of ${deckOrder.length}`;
+      progressBar.style.width = `${((currentIndex + 1) / deckOrder.length) * 100}%`;
+      prevBtn.disabled = currentIndex === 0;
+      const isLastLearn = currentIndex === deckOrder.length - 1;
+      const nextMetaLearn = getNextLevelMeta(activeLevel);
+      if (isLastLearn && nextMetaLearn) {
+        nextBtn.disabled = false;
+        nextBtn.classList.add("btn-next-level");
+        nextBtn.textContent = `Next: ${nextMetaLearn.short} · ${nextMetaLearn.label} →`;
+        learnCompleteTitle.textContent = `Finished ${lvlMeta ? lvlMeta.short : "this lesson"}! Ready for ${nextMetaLearn.short} · ${nextMetaLearn.label}?`;
+        learnNextLevelBtn.textContent = `Go to ${nextMetaLearn.short} →`;
+        learnCompleteBanner.classList.remove("hidden");
+      } else {
+        nextBtn.disabled = isLastLearn;
+        nextBtn.classList.remove("btn-next-level");
+        nextBtn.textContent = "Next →";
+        learnCompleteBanner.classList.add("hidden");
+      }
+    }
+
+    function renderRecall() {
+      hintLine.innerHTML = 'Keys: <kbd>Space</kbd> reveal · <kbd>←</kbd> <kbd>→</kbd> navigate · 15 random cards each set';
+
+      const ratedCount = Object.keys(recallResults).length;
+      rightMetaLabel.textContent = `Rated: ${ratedCount}/${recallDeck.length}`;
+
+      if (recallFinished || recallDeck.length === 0) {
+        recallActiveView.classList.add("hidden");
+        recallSummaryView.classList.remove("hidden");
+        navRow.classList.add("hidden");
+        const good = Object.values(recallResults).filter((v) => v === "got_it").length;
+        const bad = Object.values(recallResults).filter((v) => v === "practice").length;
+        summaryGoodCount.textContent = good;
+        summaryBadCount.textContent = bad;
+        const nextMetaRecall = getNextLevelMeta(activeLevel);
+        if (nextMetaRecall) {
+          summaryNextLevelBtn.textContent = `Next lesson: ${nextMetaRecall.short} · ${nextMetaRecall.label} →`;
+          summaryNextLevelBtn.classList.remove("hidden");
+        } else {
+          summaryNextLevelBtn.classList.add("hidden");
+        }
+        cardCounter.textContent = `Completed ${recallDeck.length} cards`;
+        progressBar.style.width = "100%";
+        return;
+      }
+
+      recallActiveView.classList.remove("hidden");
+      recallSummaryView.classList.add("hidden");
+      navRow.classList.remove("hidden");
+
+      recallIndex = Math.max(0, Math.min(recallIndex, recallDeck.length - 1));
+      const card = recallDeck[recallIndex];
+      const lvlMeta = LEVELS.find((l) => l.id === String(card.level));
+
+      recallLevelTag.textContent = lvlMeta ? `Recall · ${lvlMeta.short}` : "Recall";
+      const recallCode = formatCardIndex(card);
+      recallIdBadge.textContent = recallCode;
+      recallReportId.textContent = recallCode;
+      recallWord.textContent = card.word;
+      recallTranslit.textContent = card.translit;
+      recallEnglish.textContent = card.english || "Kannada practice item";
+      recallTip.textContent = card.tip || "Say the sound aloud before revealing.";
+      setStatusBadge(recallStatusBadge, card.id);
+
+      revealRecallBtn.classList.toggle("hidden", recallRevealed);
+      recallPromptHint.classList.toggle("hidden", recallRevealed);
+      recallAnswerBox.classList.toggle("hidden", !recallRevealed);
+      recallRateRow.classList.toggle("hidden", !recallRevealed);
+
+      cardCounter.textContent = `Recall ${recallIndex + 1} of ${recallDeck.length}`;
+      progressBar.style.width = `${((recallIndex + 1) / recallDeck.length) * 100}%`;
+      prevBtn.disabled = recallIndex === 0;
+      nextBtn.disabled = recallIndex === recallDeck.length - 1;
+      nextBtn.classList.remove("btn-next-level");
+      nextBtn.textContent = "Next →";
+    }
+
+    function renderPractice() {
+      navRow.classList.remove("hidden");
+      hintLine.innerHTML = 'Keys: <kbd>1</kbd>–<kbd>4</kbd> answer · <kbd>←</kbd> <kbd>→</kbd> navigate · Works 100% offline';
+      rightMetaLabel.textContent = `Streak: ${streak}`;
+
+      tabAll.classList.toggle("active", filterMode === "all");
+      tabAll.setAttribute("aria-selected", String(filterMode === "all"));
+      tabPractice.classList.toggle("active", filterMode === "practice");
+      tabPractice.setAttribute("aria-selected", String(filterMode === "practice"));
+
+      const deck = getActivePracticeDeck();
+      if (deck.length === 0) {
+        activeCardView.classList.add("hidden");
+        emptyPracticeView.classList.remove("hidden");
+        cardCounter.textContent = "0 cards";
+        progressBar.style.width = "0%";
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      activeCardView.classList.remove("hidden");
+      emptyPracticeView.classList.add("hidden");
+
+      currentIndex = Math.max(0, Math.min(currentIndex, deck.length - 1));
+      const card = deck[currentIndex];
+      const lvlMeta = LEVELS.find((l) => l.id === String(card.level));
+      cardLevelTag.textContent = lvlMeta ? `${lvlMeta.short} · ${lvlMeta.label}` : "Custom";
+      const practiceCode = formatCardIndex(card);
+      practiceIdBadge.textContent = practiceCode;
+      practiceReportId.textContent = practiceCode;
+      frontWord.textContent = card.word;
+      cardCounter.textContent = `Card ${currentIndex + 1} of ${deck.length}`;
+      progressBar.style.width = `${((currentIndex + 1) / deck.length) * 100}%`;
+      setStatusBadge(cardStatusBadge, card.id);
+
+      optionsContainer.innerHTML = "";
+      currentChoices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isAnswered = selectedChoiceIndex !== null;
+        const isSelected = selectedChoiceIndex === idx;
+
+        btn.className = "option-btn";
+        if (isAnswered) {
+          if (choice.isCorrect) btn.classList.add("correct");
+          else if (isSelected) btn.classList.add("wrong");
+          else btn.classList.add("dimmed");
+        }
+        btn.disabled = isAnswered;
+
+        const left = document.createElement("span");
+        left.className = "option-left";
+
+        const key = document.createElement("span");
+        key.className = "option-key";
+        key.textContent = String(idx + 1);
+
+        const label = document.createElement("span");
+        label.textContent = choice.text;
+
+        left.appendChild(key);
+        left.appendChild(label);
+        btn.appendChild(left);
+
+        if (isAnswered && choice.isCorrect) {
+          const mark = document.createElement("span");
+          mark.textContent = "✓";
+          btn.appendChild(mark);
+        } else if (isAnswered && isSelected && !choice.isCorrect) {
+          const mark = document.createElement("span");
+          mark.textContent = "✗";
+          btn.appendChild(mark);
+        }
+
+        btn.addEventListener("click", () => handleMcqAnswer(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      if (selectedChoiceIndex === null) {
+        feedbackPanel.className = "feedback hidden";
+      } else {
+        const pickedCorrect = currentChoices[selectedChoiceIndex].isCorrect;
+        feedbackPanel.className = pickedCorrect ? "feedback correct" : "feedback wrong";
+        const meaningPart = card.english ? ` (${card.english})` : "";
+        feedbackTitle.textContent = pickedCorrect
+          ? `✓ Correct! ${card.word} is "${card.translit}"${meaningPart}.`
+          : `Not quite — ${card.word} is "${card.translit}"${meaningPart}.`;
+        feedbackDetail.textContent = card.tip || "Read each Kannada letter and vowel sign carefully.";
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      const isLastPractice = currentIndex === deck.length - 1;
+      const nextMetaPractice = getNextLevelMeta(activeLevel);
+      if (isLastPractice && filterMode === "all" && nextMetaPractice) {
+        nextBtn.disabled = false;
+        nextBtn.classList.add("btn-next-level");
+        nextBtn.textContent = `Next: ${nextMetaPractice.short} · ${nextMetaPractice.label} →`;
+        if (selectedChoiceIndex !== null) {
+          practiceCompleteTitle.textContent = `Finished ${lvlMeta ? lvlMeta.short : "this lesson"}! Move to ${nextMetaPractice.short} · ${nextMetaPractice.label}?`;
+          practiceNextLevelBtn.textContent = `Go to ${nextMetaPractice.short} →`;
+          practiceCompleteBanner.classList.remove("hidden");
+        } else {
+          practiceCompleteBanner.classList.add("hidden");
+        }
+      } else {
+        nextBtn.disabled = isLastPractice;
+        nextBtn.classList.remove("btn-next-level");
+        nextBtn.textContent = "Next →";
+        practiceCompleteBanner.classList.add("hidden");
+      }
+    }
+
+    function loadCardAt(index) {
+      if (appMode === "practice") {
+        const deck = getActivePracticeDeck();
+        if (deck.length === 0) {
+          render();
+          return;
+        }
+        currentIndex = Math.max(0, Math.min(index, deck.length - 1));
+        selectedChoiceIndex = null;
+        currentChoices = generateChoicesForCard(deck[currentIndex]);
+        render();
+      } else if (appMode === "learn") {
+        currentIndex = Math.max(0, Math.min(index, Math.max(0, deckOrder.length - 1)));
+        render();
+      } else if (appMode === "recall") {
+        recallIndex = Math.max(0, Math.min(index, Math.max(0, recallDeck.length - 1)));
+        recallRevealed = false;
+        render();
+      }
+    }
+
+    function enterMode(mode) {
+      appMode = mode;
+      filterMode = "all";
+      if (mode === "recall") {
+        startNewRecallSet(false);
+      } else {
+        rebuildDeckOrder(false);
+        loadCardAt(0);
+      }
+    }
+
+    const LEVEL_ORDER = ["v1", "v2", "kg", "1", "2", "3", "4", "5", "all"];
+
+    function getNextLevelMeta(levelId) {
+      const idx = LEVEL_ORDER.indexOf(String(levelId));
+      if (idx === -1 || idx >= LEVEL_ORDER.length - 1) return null;
+      const nextId = LEVEL_ORDER[idx + 1];
+      return LEVELS.find((l) => l.id === nextId) || null;
+    }
+
+    function advanceToNextLevel() {
+      const next = getNextLevelMeta(activeLevel);
+      if (!next) return;
+      selectLevel(next.id);
+      showToast(`Moved to ${next.short} · ${next.label}!`);
+    }
+
+    function setDrawerOpen(isOpen) {
+      workspaceSidebar.classList.toggle("open", isOpen);
+      levelToggleBtn.setAttribute("aria-expanded", String(isOpen));
+      levelToggleBtn.classList.toggle("is-open", isOpen);
+      levelToggleAction.textContent = isOpen ? "Hide menu" : "Change level";
+      levelToggleArrow.textContent = isOpen ? "▴" : "▾";
+    }
+
+    function selectLevel(levelId) {
+      activeLevel = levelId;
+      filterMode = "all";
+      // Auto-close mobile drawer except for KG so the user can pick a consonant chip
+      if (levelId !== "kg") {
+        setDrawerOpen(false);
+      }
+      if (appMode === "recall") {
+        startNewRecallSet(false);
+      } else {
+        rebuildDeckOrder(false);
+        loadCardAt(0);
+      }
+    }
+
+    function handleMcqAnswer(choiceIndex) {
+      const deck = getActivePracticeDeck();
+      if (selectedChoiceIndex !== null || !deck[currentIndex]) return;
+      selectedChoiceIndex = choiceIndex;
+
+      const card = deck[currentIndex];
+      const isCorrect = currentChoices[choiceIndex].isCorrect;
+
+      if (isCorrect) {
+        progress[card.id] = "got_it";
+        streak += 1;
+      } else {
+        progress[card.id] = "practice";
+        streak = 0;
+      }
+
+      saveJSON(PROGRESS_KEY, progress);
+      render();
+    }
+
+    function rateLearnCard(status) {
+      if (!deckOrder[currentIndex]) return;
+      const card = deckOrder[currentIndex];
+      progress[card.id] = status;
+      saveJSON(PROGRESS_KEY, progress);
+      showToast(status === "got_it" ? "Marked mastered!" : "Flagged for review");
+      if (currentIndex < deckOrder.length - 1) {
+        loadCardAt(currentIndex + 1);
+      } else {
+        render();
+      }
+    }
+
+    function rateRecallCard(status) {
+      if (!recallDeck[recallIndex]) return;
+      const card = recallDeck[recallIndex];
+      progress[card.id] = status;
+      recallResults[card.id] = status;
+      saveJSON(PROGRESS_KEY, progress);
+
+      if (recallIndex < recallDeck.length - 1) {
+        recallIndex += 1;
+        recallRevealed = false;
+      } else {
+        recallFinished = true;
+      }
+      render();
+    }
+
+    function resetLevelProgress() {
+      const lvlCards = getCardsForLevel(activeLevel);
+      lvlCards.forEach((c) => {
+        delete progress[c.id];
+      });
+      streak = 0;
+      filterMode = "all";
+      delete recallHistory[getRecallDeckKey()];
+      saveJSON(RECALL_HISTORY_KEY, recallHistory);
+      saveJSON(PROGRESS_KEY, progress);
+      const activeMeta = LEVELS.find((l) => l.id === activeLevel);
+      if (appMode === "recall") {
+        startNewRecallSet(false);
+      } else {
+        rebuildDeckOrder(false);
+        loadCardAt(0);
+      }
+      showToast(activeLevel === "all" ? "All scores reset." : `${activeMeta ? activeMeta.short : activeLevel} scores reset.`);
+    }
+
+    // Modal handlers
+    function openModal() {
+      formError.classList.add("hidden");
+      addCardForm.reset();
+      if (activeLevel !== "all") {
+        inputLevel.value = activeLevel;
+      }
+      modalBackdrop.classList.remove("hidden");
+      inputKannada.focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.add("hidden");
+    }
+
+    addCardForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const level = inputLevel.value || "v1";
+      const word = inputKannada.value.trim();
+      const translit = inputTranslit.value.trim();
+      const english = inputEnglish.value.trim();
+      const tip = inputTip.value.trim();
+
+      if (!word || !translit) {
+        formError.textContent = "Please enter both the Kannada word/letter and its English transliteration.";
+        formError.classList.remove("hidden");
+        return;
+      }
+
+      const newCard = {
+        id: "custom_" + Date.now(),
+        level,
+        word,
+        translit,
+        english,
+        tip
+      };
+
+      customCards.push(newCard);
+      saveJSON(CUSTOM_CARDS_KEY, customCards);
+      closeModal();
+
+      activeLevel = String(level);
+      filterMode = "all";
+      if (appMode === "home") {
+        appMode = "learn";
+      }
+      if (appMode === "recall") {
+        startNewRecallSet(false);
+      } else {
+        rebuildDeckOrder(false);
+        loadCardAt(deckOrder.length - 1);
+      }
+      const targetMeta = LEVELS.find((l) => l.id === String(level));
+      showToast(`Added to ${targetMeta ? targetMeta.short : "deck"}!`);
+    });
+
+    // Feedback / Report Error modal handlers
+    let currentFeedbackContext = "General feedback";
+    let currentFeedbackCardId = "";
+
+    function getActiveCardForReport() {
+      if (appMode === "learn" && deckOrder[currentIndex]) return deckOrder[currentIndex];
+      if (appMode === "recall" && !recallFinished && recallDeck[recallIndex]) return recallDeck[recallIndex];
+      if (appMode === "practice") {
+        const deck = getActivePracticeDeck();
+        if (deck[currentIndex]) return deck[currentIndex];
+      }
+      return null;
+    }
+
+    function openFeedbackModal(fromCard = false) {
+      fbError.classList.add("hidden");
+      fbNote.classList.add("hidden");
+      feedbackForm.reset();
+
+      const card = fromCard ? getActiveCardForReport() : null;
+      if (card) {
+        currentFeedbackCardId = formatCardIndex(card);
+        currentFeedbackContext = `Version: ${APP_VERSION} | Card ID: ${currentFeedbackCardId} | Mode: ${appMode.toUpperCase()} | Level: ${activeLevel.toUpperCase()} | Card: ${card.word} (${card.translit})${card.english ? " — " + card.english : ""}`;
+      } else {
+        currentFeedbackCardId = "";
+        currentFeedbackContext = `Version: ${APP_VERSION} | General app feedback (Home screen)`;
+      }
+      fbContextBox.textContent = currentFeedbackContext;
+
+      if (!FEEDBACK_EMAIL) {
+        fbNote.textContent = "Feedback email isn't set yet. Click 'Copy text' to share it, or add your email in FEEDBACK_EMAIL inside index.html.";
+        fbNote.classList.remove("hidden");
+      }
+
+      feedbackModalBackdrop.classList.remove("hidden");
+      fbMessage.focus();
+    }
+
+    function closeFeedbackModal() {
+      feedbackModalBackdrop.classList.add("hidden");
+    }
+
+    function buildFeedbackPayload() {
+      const type = fbType.value;
+      const msg = fbMessage.value.trim();
+      const subject = currentFeedbackCardId
+        ? `Kannada Flashcards Error ${currentFeedbackCardId}: ${type}`
+        : `Kannada Flashcards Feedback: ${type}`;
+      const body = [
+        `Type: ${type}`,
+        `Context: ${currentFeedbackContext}`,
+        "",
+        "Details:",
+        msg || "(no extra details provided)"
+      ].join("\n");
+      return { subject, body, msg };
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Feedback copied!")).catch(() => legacyCopy(text));
+      } else {
+        legacyCopy(text);
+      }
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Feedback copied!");
+      } catch (e) {
+        showToast("Select and copy the message manually.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    feedbackForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const { subject, body, msg } = buildFeedbackPayload();
+      if (!msg) {
+        fbError.textContent = "Please describe the error or suggestion first.";
+        fbError.classList.remove("hidden");
+        return;
+      }
+      fbError.classList.add("hidden");
+
+      if (!FEEDBACK_EMAIL) {
+        copyTextFallback(`${subject}\n\n${body}`);
+        fbNote.textContent = "Copied your report! Add a real email in FEEDBACK_EMAIL to open the mail app directly.";
+        fbNote.classList.remove("hidden");
+        return;
+      }
+
+      const mailto = `mailto:${encodeURIComponent(FEEDBACK_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailto;
+      closeFeedbackModal();
+      showToast("Opening your email app...");
+    });
+
+    copyFeedbackBtn.addEventListener("click", () => {
+      const { subject, body } = buildFeedbackPayload();
+      copyTextFallback(`${subject}\n\n${body}`);
+    });
+
+    homeFeedbackBtn.addEventListener("click", () => openFeedbackModal(false));
+    learnReportBtn.addEventListener("click", () => openFeedbackModal(true));
+    recallReportBtn.addEventListener("click", () => openFeedbackModal(true));
+    practiceReportBtn.addEventListener("click", () => openFeedbackModal(true));
+    closeFeedbackBtn.addEventListener("click", closeFeedbackModal);
+    feedbackModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === feedbackModalBackdrop) closeFeedbackModal();
+    });
+
+    // Wire up listeners
+    goLearnBtn.addEventListener("click", () => enterMode("learn"));
+    goRecallBtn.addEventListener("click", () => enterMode("recall"));
+    goPracticeBtn.addEventListener("click", () => enterMode("practice"));
+    homeBackBtn.addEventListener("click", () => {
+      appMode = "home";
+      render();
+    });
+    levelToggleBtn.addEventListener("click", () => {
+      setDrawerOpen(!workspaceSidebar.classList.contains("open"));
+    });
+    closeDrawerBtn.addEventListener("click", () => setDrawerOpen(false));
+
+    prevBtn.addEventListener("click", () => {
+      if (appMode === "recall") loadCardAt(recallIndex - 1);
+      else loadCardAt(currentIndex - 1);
+    });
+    nextBtn.addEventListener("click", () => {
+      if (appMode === "recall") {
+        loadCardAt(recallIndex + 1);
+      } else if (appMode === "learn") {
+        if (currentIndex === deckOrder.length - 1 && getNextLevelMeta(activeLevel)) advanceToNextLevel();
+        else loadCardAt(currentIndex + 1);
+      } else if (appMode === "practice") {
+        const deck = getActivePracticeDeck();
+        if (currentIndex === deck.length - 1 && filterMode === "all" && getNextLevelMeta(activeLevel)) advanceToNextLevel();
+        else loadCardAt(currentIndex + 1);
+      }
+    });
+    learnGoRecallBtn.addEventListener("click", () => enterMode("recall"));
+    learnNextLevelBtn.addEventListener("click", advanceToNextLevel);
+    practiceGoRecallBtn.addEventListener("click", () => enterMode("recall"));
+    practiceNextLevelBtn.addEventListener("click", advanceToNextLevel);
+    summaryNextLevelBtn.addEventListener("click", advanceToNextLevel);
+
+    shuffleBtn.addEventListener("click", () => {
+      deckOrder = shuffleArray(deckOrder);
+      loadCardAt(0);
+      showToast("Deck shuffled!");
+    });
+    newRecallSetBtn.addEventListener("click", () => startNewRecallSet(true));
+    resetBtn.addEventListener("click", resetLevelProgress);
+
+    tabAll.addEventListener("click", () => {
+      filterMode = "all";
+      loadCardAt(0);
+    });
+    tabPractice.addEventListener("click", () => {
+      filterMode = "practice";
+      loadCardAt(0);
+    });
+    backToAllBtn.addEventListener("click", () => {
+      filterMode = "all";
+      loadCardAt(0);
+    });
+
+    learnGotItBtn.addEventListener("click", () => rateLearnCard("got_it"));
+    learnPracticeBtn.addEventListener("click", () => rateLearnCard("practice"));
+
+    function revealRecall() {
+      if (!recallRevealed && !recallFinished) {
+        recallRevealed = true;
+        render();
+      }
+    }
+    revealRecallBtn.addEventListener("click", revealRecall);
+    recallTapArea.addEventListener("click", revealRecall);
+    recallTapArea.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        revealRecall();
+      }
+    });
+    recallGotItBtn.addEventListener("click", () => rateRecallCard("got_it"));
+    recallNeedPracticeBtn.addEventListener("click", () => rateRecallCard("practice"));
+    summaryNewSetBtn.addEventListener("click", () => startNewRecallSet(true));
+    summaryPracticeBtn.addEventListener("click", () => enterMode("practice"));
+
+    homeAddCardBtn.addEventListener("click", openModal);
+    addCardBtn.addEventListener("click", openModal);
+    closeModalBtn.addEventListener("click", closeModal);
+    cancelModalBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (!feedbackModalBackdrop.classList.contains("hidden")) {
+        if (event.key === "Escape") closeFeedbackModal();
+        return;
+      }
+      if (!modalBackdrop.classList.contains("hidden")) {
+        if (event.key === "Escape") closeModal();
+        return;
+      }
+      if (appMode === "home") return;
+
+      if (appMode === "practice" && ["1", "2", "3", "4"].includes(event.key)) {
+        const idx = parseInt(event.key, 10) - 1;
+        if (idx >= 0 && idx < currentChoices.length) handleMcqAnswer(idx);
+      } else if (appMode === "recall" && event.key === " " && !recallFinished) {
+        event.preventDefault();
+        revealRecall();
+      } else if (event.key === "ArrowLeft") {
+        if (appMode === "recall") loadCardAt(recallIndex - 1);
+        else loadCardAt(currentIndex - 1);
+      } else if (event.key === "ArrowRight") {
+        if (appMode === "recall") loadCardAt(recallIndex + 1);
+        else loadCardAt(currentIndex + 1);
+      }
+    });
+
+    function selectKgConsonant(id) {
+      activeKgConsonant = id;
+      filterMode = "all";
+      setDrawerOpen(false);
+      if (appMode === "recall") {
+        startNewRecallSet(false);
+      } else {
+        rebuildDeckOrder(false);
+        loadCardAt(0);
+      }
+    }
+
+    function renderKgChips() {
+      kgChips.innerHTML = "";
+      const activeObj = KAGUNITA_CONSONANTS.find((c) => c.id === activeKgConsonant);
+      kgActiveLabel.textContent = activeKgConsonant === "all"
+        ? "Showing: All 34 (510)"
+        : `Showing: ${activeObj ? activeObj.label : "ಕ (ka)"} (15)`;
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "kg-chip all-chip" + (activeKgConsonant === "all" ? " active" : "");
+      allBtn.textContent = "All 34";
+      allBtn.addEventListener("click", () => selectKgConsonant("all"));
+      kgChips.appendChild(allBtn);
+
+      KAGUNITA_CONSONANTS.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "kg-chip" + (activeKgConsonant === c.id ? " active" : "");
+        btn.title = c.label;
+        btn.textContent = c.ch;
+        btn.addEventListener("click", () => selectKgConsonant(c.id));
+        kgChips.appendChild(btn);
+      });
+    }
+
+    // Show app version & init on Home screen
+    appVersionLabel.textContent = `Version ${APP_VERSION}`;
+    render();
+
+    // Register offline service worker for GitHub Pages / PWA installs
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
