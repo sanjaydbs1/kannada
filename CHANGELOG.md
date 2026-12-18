@@ -3,6 +3,17 @@
 All notable changes to **Kannada Flashcards** are documented here.
 Versioning follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [v1.2.0] - 2026-12-18
+### Added
+- Colorful Home screen with scattered pastel Kannada letters, gentle floating drift, turmeric-and-vermilion top ribbon, and interactive **Letter of the visit** pill (pure CSS, zero images).
+- **Audio-first `🔊 Listen` button** using built-in offline device `kn-IN` speech synthesis with graceful fallback when unavailable.
+- Optional **`Hide English hint` / `Show English hint`** toggle in Learn and Recall (persisted in `localStorage`).
+- **Look-Alike Pairs (`LA`)** deck (18 cards covering `ಬ/ಭ`, `ಪ/ಫ`, `ದ/ಧ`, `ಘ/ಧ`, `ಮ/ಯ`, `ನ/ಣ`, `ಲ/ಳ`, `ಶ/ಷ`, `ಟ/ತ`).
+- **Everyday Words & Numbers (`EV`)** deck (20 cards: numbers 1–10 + essential greetings/words).
+- **1-tap `Share` button** on Home screen (`navigator.share` with copy-link fallback).
+- **About** modal and subtle creator credit (**Built by Sanjay · Built with AI**) on Home screen.
+- Cache-busted Service Worker (`kannada-flashcards-v1.2.0`).
+
 ## [v1.1.0] - 2026-12-18
 ### Added
 - Non-repeating **Recall** cycle history persisted in `localStorage` so `New 15 cards` always pulls unseen cards first on larger decks (`V2`, `KG · All 34`, `L1–L5`, `ALL`).

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kannada Flashcards — Learn, Recall &amp; Practice</title>
+  <title>Kannada Flashcards — Learn, Recall &amp; Practice (v1.2.0)</title>
   <style>
     :root {
       --bg-a: #fffbeb;
@@ -44,7 +44,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 14px 28px;
+      padding: 12px 12px 20px;
       line-height: 1.45;
     }
 
@@ -57,7 +57,7 @@
       max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 9px;
       transition: max-width 0.2s ease;
     }
 
@@ -722,8 +722,8 @@
     .card {
       background: var(--card);
       border: 1px solid #fef3c7;
-      border-radius: 24px;
-      padding: 20px;
+      border-radius: 22px;
+      padding: 14px 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
@@ -818,8 +818,8 @@
 
     .card-report-footer {
       width: 100%;
-      margin-top: 12px;
-      padding-top: 10px;
+      margin-top: 8px;
+      padding-top: 7px;
       border-top: 1px dashed var(--slate-border);
       text-align: center;
     }
@@ -897,10 +897,10 @@
     }
 
     .word-display {
-      font-size: 56px;
+      font-size: 52px;
       font-weight: 700;
       color: var(--ink);
-      padding: 12px 4px;
+      padding: 6px 4px;
       line-height: 1.25;
       word-break: break-word;
     }
@@ -910,9 +910,9 @@
       width: 100%;
       background: var(--emerald-soft);
       border: 1.5px solid var(--emerald-border);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-top: 6px;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-top: 4px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -1280,19 +1280,195 @@
       gap: 8px;
       margin-top: 4px;
     }
+
+    /* Karnataka turmeric-and-vermilion top ribbon */
+    .top-ribbon {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #facc15 0%, #f59e0b 45%, #ef4444 100%);
+      z-index: 20;
+    }
+
+    /* Scattered colorful Kannada letters (pure CSS, <1 KB, zero images) */
+    .bg-letters {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-glyph {
+      position: absolute;
+      font-family: "Noto Sans Kannada", "Nirmala UI", "Tunga", "Lohit Kannada", sans-serif;
+      font-weight: 800;
+      user-select: none;
+      opacity: 0.2;
+      will-change: transform;
+      animation: floatSlow var(--dur, 12s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes floatSlow {
+      0% { transform: translateY(0px) rotate(var(--rot, 0deg)); }
+      100% { transform: translateY(-9px) rotate(calc(var(--rot, 0deg) + 4deg)); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-glyph { animation: none; transform: rotate(var(--rot, 0deg)); }
+    }
+
+    main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .spotlight-pill {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--amber-border);
+      border-radius: 999px;
+      padding: 4px 13px 4px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: 0 6px 16px -8px rgba(120, 53, 15, 0.22);
+    }
+    .spotlight-pill:hover {
+      background: var(--amber-soft);
+    }
+    .spotlight-char {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f59e0b, #e11d48);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .home-footer-btns {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .btn-share {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 1px solid #cbd5e1;
+    }
+    .btn-share:hover { background: #e2e8f0; }
+
+    .footer-link-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--soft);
+      flex-wrap: wrap;
+    }
+
+    .credit-line {
+      font-size: 11px;
+      color: var(--soft);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+    .credit-line strong { color: var(--ink); }
+
+    /* Audio-first Listen bar & optional phonetic toggle */
+    .audio-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 2px 0 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-listen {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 5px 12px -6px rgba(15, 23, 42, 0.5);
+    }
+    .btn-listen:hover { background: #1e293b; }
+
+    .btn-hint-toggle {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .btn-hint-toggle:hover { background: #e2e8f0; }
+    .btn-hint-toggle.active {
+      background: var(--indigo-soft);
+      border-color: var(--indigo-border);
+      color: #3730a3;
+    }
+
+    .audio-fallback-note {
+      font-size: 11px;
+      color: #92400e;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
   </style>
   <meta name="theme-color" content="#f59e0b" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
 </head>
 <body>
+  <div class="top-ribbon" aria-hidden="true"></div>
+
+  <!-- Scattered colorful Kannada letters (visible on Home screen) -->
+  <div id="bgLetters" class="bg-letters" aria-hidden="true">
+    <span class="bg-glyph" style="top: 5%; left: 4%; font-size: 56px; color: #e11d48; --rot: -14deg; --dur: 11s; --delay: 0s;">ಅ</span>
+    <span class="bg-glyph" style="top: 9%; right: 5%; font-size: 62px; color: #059669; --rot: 16deg; --dur: 13s; --delay: -2s;">ಕ</span>
+    <span class="bg-glyph" style="top: 25%; left: 2%; font-size: 48px; color: #4f46e5; --rot: 10deg; --dur: 10s; --delay: -4s;">ಧ</span>
+    <span class="bg-glyph" style="top: 31%; right: 4%; font-size: 52px; color: #d97706; --rot: -12deg; --dur: 14s; --delay: -1s;">ಳ</span>
+    <span class="bg-glyph" style="top: 52%; left: 3%; font-size: 58px; color: #0d9488; --rot: -18deg; --dur: 12s; --delay: -3s;">ಮ</span>
+    <span class="bg-glyph" style="top: 56%; right: 3%; font-size: 54px; color: #7c3aed; --rot: 14deg; --dur: 15s; --delay: -5s;">ಗ</span>
+    <span class="bg-glyph" style="top: 74%; left: 6%; font-size: 50px; color: #ea580c; --rot: 12deg; --dur: 11s; --delay: -2s;">ಞ</span>
+    <span class="bg-glyph" style="top: 78%; right: 7%; font-size: 60px; color: #e11d48; --rot: -10deg; --dur: 13s; --delay: -4s;">ಣ</span>
+    <span class="bg-glyph" style="bottom: 4%; left: 20%; font-size: 46px; color: #0284c7; --rot: -8deg; --dur: 12s; --delay: -1s;">ಆ</span>
+    <span class="bg-glyph" style="bottom: 5%; right: 18%; font-size: 48px; color: #16a34a; --rot: 15deg; --dur: 14s; --delay: -3s;">ಜ</span>
+    <span class="bg-glyph" style="top: 17%; left: 19%; font-size: 38px; color: #f59e0b; --rot: 8deg; --dur: 10s; --delay: -6s;">ರ</span>
+    <span class="bg-glyph" style="top: 43%; right: 15%; font-size: 36px; color: #0891b2; --rot: -15deg; --dur: 11s; --delay: -2s;">ಸ</span>
+  </div>
   <main>
     <!-- HOME SCREEN: Choose Learn, Recall, or Practice -->
     <section id="homeView">
       <header>
-        <div class="badge-top">KTBS 2026–27 · 100% Offline</div>
+        <div class="badge-top">KTBS 2026–27 · 100% Offline · No Ads</div>
         <h1>Kannada Flashcards</h1>
         <p class="subtitle">Choose how you want to study today.</p>
+        <button id="spotlightBtn" type="button" class="spotlight-pill" title="Tap for another letter">
+          <span id="spotlightChar" class="spotlight-char kannada-text">ಧ</span>
+          <span id="spotlightText">Letter of the visit: <strong>Dha (ಧ)</strong> · tap to shuffle</span>
+        </button>
       </header>
 
       <div class="home-modes">
@@ -1331,12 +1507,21 @@
       </div>
 
       <div class="home-footer">
-        <span id="homeMasteryStat" class="home-stat">Mastered: <strong>0 / 164</strong></span>
-        <button id="homeAddCardBtn" type="button" class="btn-mini btn-primary">+ Add card</button>
+        <span id="homeMasteryStat" class="home-stat">Mastered: <strong>0 / 697</strong></span>
+        <span class="home-footer-btns">
+          <button id="homeShareBtn" type="button" class="btn-mini btn-share">Share</button>
+          <button id="homeAddCardBtn" type="button" class="btn-mini btn-primary">+ Add card</button>
+        </span>
       </div>
       <div class="feedback-link-row">
-        <button id="homeFeedbackBtn" type="button" class="btn-text-link">Report an error or send feedback</button>
-        <div id="appVersionLabel" style="font-size: 11px; color: var(--soft); margin-top: 2px; font-weight: 600;">Version v1.1.0</div>
+        <div class="footer-link-row">
+          <button id="homeAboutBtn" type="button" class="btn-text-link">About</button>
+          <span>·</span>
+          <button id="homeFeedbackBtn" type="button" class="btn-text-link">Report an error</button>
+        </div>
+        <div class="credit-line">
+          Built by <strong>Sanjay</strong> · Built with AI · <span id="appVersionLabel">Version v1.2.0</span>
+        </div>
       </div>
     </section>
 
@@ -1572,6 +1757,8 @@
           <option value="3">Level 3 · Gunitakshara (Vowel Signs)</option>
           <option value="4">Level 4 · Ottakshara (Clusters)</option>
           <option value="5">Level 5 · Fluent Reading</option>
+          <option value="la">Look-Alikes · Similar Letters</option>
+          <option value="ev">Everyday · Numbers &amp; Greetings</option>
         </select>
       </div>
 
@@ -1641,10 +1828,32 @@
     </form>
   </div>
 
+
+  <!-- About / Creator Credits Modal -->
+  <div id="aboutModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="aboutModalTitle" class="modal-title">About Kannada Flashcards</h2>
+        <button id="closeAboutBtn" type="button" class="close-btn" aria-label="Close">×</button>
+      </div>
+      <p style="font-size: 13px; color: var(--muted);">
+        Built by <strong>Sanjay</strong> as a free, ad-free, <strong>100% offline</strong> learning tool for school kids and beginners — designed and iterated step by step with AI.
+      </p>
+      <div class="fb-context-box" style="display: flex; flex-direction: column; gap: 4px; color: var(--ink);">
+        <div><strong>Curriculum:</strong> Karnataka KTBS Class 1 &amp; 2 (2026–27)</div>
+        <div><strong>Decks:</strong> Varnamala (49), all 34 Kagunita sets (510), KTBS words (100), Look-Alikes (18), Everyday &amp; Numbers (20)</div>
+        <div><strong>Privacy:</strong> Zero ads, zero login, zero cookies — progress stays on your device.</div>
+        <div><strong>Contact:</strong> sanchins@gmail.com</div>
+      </div>
+      <button id="closeAboutDoneBtn" type="button" class="btn-nav btn-primary" style="width: 100%;">Close</button>
+    </div>
+  </div>
+
   <script>
     const PROGRESS_KEY = "kannada_flashcards_progress_v5";
     const CUSTOM_CARDS_KEY = "kannada_flashcards_custom_v5";
-    const APP_VERSION = "v1.1.0";
+    const APP_VERSION = "v1.2.0";
+    const APP_URL = "https://sanjaydbs1.github.io/kannada/";
     const RECALL_SET_SIZE = 15;
     const RECALL_HISTORY_KEY = "kannada_flashcards_recall_history_v1";
     // Set your public feedback email address here before publishing
@@ -1708,11 +1917,25 @@
         desc: "2nd FL Pt 1 — Longer everyday & literary words from Class 2 stories and poems."
       },
       {
+        id: "la",
+        short: "LA",
+        label: "Look-Alikes",
+        title: "Look-Alike Pairs (Confusable Letters)",
+        desc: "Side-by-side training for Kannada's trickiest similar letters: ಬ/ಭ, ಪ/ಫ, ದ/ಧ, ಘ/ಧ, ಮ/ಯ, ನ/ಣ, ಲ/ಳ, ಶ/ಷ, ಟ/ತ."
+      },
+      {
+        id: "ev",
+        short: "EV",
+        label: "Everyday",
+        title: "Everyday Words & Numbers (1–10)",
+        desc: "Numbers 1–10 and 10 high-use greetings and daily words for quick real-world wins."
+      },
+      {
         id: "all",
         short: "ALL",
         label: "Mixed",
         title: "All Levels Mixed",
-        desc: "Practice 49 alphabets + all 510 Kagunita forms + 100 textbook word cards plus custom cards."
+        desc: "Practice all 697 cards: 49 alphabets + 510 Kagunita + 100 KTBS words + Look-Alikes + Everyday + custom cards."
       }
     ];
 
@@ -1964,7 +2187,49 @@
       { id: "l5_17", level: 5, word: "ಆಲೋಚನೆ", translit: "Alochane", english: "Thought / Idea", tip: "Long ಆ (aa) + long ಲೋ (lo)." },
       { id: "l5_18", level: 5, word: "ವಿಶೇಷತೆ", translit: "Visheshate", english: "Speciality", tip: "First is palatal ಶೇ (śe), second is retroflex ಷ (sha)." },
       { id: "l5_19", level: 5, word: "ಧನ್ಯವಾದ", translit: "Dhanyavada", english: "Thank you", tip: "Starts with aspirated ಧ (dha) + cluster ನ್ಯ (nya)." },
-      { id: "l5_20", level: 5, word: "ಪ್ರಜಾಪ್ರೇಮ", translit: "Prajaprema", english: "Love for citizens", tip: "Two ರ-ottakshara clusters: ಪ್ರ (pra) and ಪ್ರೇ (pre)." }
+      { id: "l5_20", level: 5, word: "ಪ್ರಜಾಪ್ರೇಮ", translit: "Prajaprema", english: "Love for citizens", tip: "Two ರ-ottakshara clusters: ಪ್ರ (pra) and ಪ್ರೇ (pre)." },
+
+      // LOOK-ALIKE PAIRS (LA — 18 cards)
+      { id: "la_1", level: "la", word: "ಬ", translit: "Ba (plain)", english: "Unaspirated 'ba' — no bottom stroke", tip: "Compare with ಭ: plain ಬ is smooth underneath." },
+      { id: "la_2", level: "la", word: "ಭ", translit: "Bha (aspirated)", english: "Aspirated 'bha' — vertical stroke below", tip: "Spot the short vertical stroke under ಬ to catch ಭ." },
+      { id: "la_3", level: "la", word: "ಪ", translit: "Pa (plain)", english: "Unaspirated 'pa' — no bottom stroke", tip: "Compare with ಫ: plain ಪ has an open bottom." },
+      { id: "la_4", level: "la", word: "ಫ", translit: "Pha (aspirated)", english: "Aspirated 'pha' — vertical stroke below", tip: "Spot the crisp stroke underneath ಪ to read ಫ." },
+      { id: "la_5", level: "la", word: "ದ", translit: "Da (plain dental)", english: "Soft 'da' — no bottom stroke", tip: "Compare with ಧ: plain ದ stays clean underneath." },
+      { id: "la_6", level: "la", word: "ಧ", translit: "Dha (aspirated dental)", english: "Breathy 'dha' — vertical stroke below", tip: "Compare with ದ (no stroke) and ಘ (lower-left loop)." },
+      { id: "la_7", level: "la", word: "ಘ", translit: "Gha (aspirated velar)", english: "Breathy 'gha' — lower-left loop", tip: "Unlike ಧ, ಘ has an extra looping curve on the lower left." },
+      { id: "la_8", level: "la", word: "ಮ", translit: "Ma", english: "Nasal 'ma' — small bottom curl", tip: "Compare with ಯ: ಮ is tighter with a compact loop." },
+      { id: "la_9", level: "la", word: "ಯ", translit: "Ya", english: "Approximant 'ya' — wide open left loop", tip: "Look at the wider left curve compared to ಮ." },
+      { id: "la_10", level: "la", word: "ನ", translit: "Na (dental)", english: "Soft 'n' — tongue touches teeth", tip: "Compare with retroflex ಣ (curled tongue)." },
+      { id: "la_11", level: "la", word: "ಣ", translit: "Na (retroflex)", english: "Hard 'ṇa' — tongue curled back", tip: "Two tall rounded loops differentiate ಣ from ನ." },
+      { id: "la_12", level: "la", word: "ಲ", translit: "La (soft)", english: "Soft dental/alveolar 'l'", tip: "Compare with deep retroflex ಳ." },
+      { id: "la_13", level: "la", word: "ಳ", translit: "La (retroflex)", english: "Deep curled-tongue 'ḷ'", tip: "Curl the tongue tip back against the roof of the mouth." },
+      { id: "la_14", level: "la", word: "ಶ", translit: "Sha (palatal)", english: "Soft 'sh' — open bottom loop", tip: "Compare with ಷ, which adds a diagonal slash inside." },
+      { id: "la_15", level: "la", word: "ಷ", translit: "Sha (retroflex)", english: "Hard 'ṣh' — diagonal cross-line inside", tip: "That small line inside the loop marks retroflex ಷ." },
+      { id: "la_16", level: "la", word: "ಟ", translit: "Ta (retroflex)", english: "Hard 'ṭa' — tongue curled back", tip: "Compare with soft dental ತ." },
+      { id: "la_17", level: "la", word: "ತ", translit: "Ta (dental)", english: "Soft 'ta' — tongue behind teeth", tip: "Common in everyday words like ತಲೆ (head) and ತಾಯಿ (mother)." },
+      { id: "la_18", level: "la", word: "ಠ", translit: "Tha (retroflex)", english: "Circle with center dot (no bottom stroke)", tip: "Compare with ಥ, which adds a bottom stroke underneath." },
+
+      // EVERYDAY WORDS & NUMBERS 1-10 (EV — 20 cards)
+      { id: "ev_1", level: "ev", word: "ಒಂದು", translit: "Ondu", english: "1 (One)", tip: "Number 1 — starts with vowel ಒ (o) + cluster ಂದು." },
+      { id: "ev_2", level: "ev", word: "ಎರಡು", translit: "Eradu", english: "2 (Two)", tip: "Number 2 — short ಎ (e) + ರ + retroflex ಡು." },
+      { id: "ev_3", level: "ev", word: "ಮೂರು", translit: "Mooru", english: "3 (Three)", tip: "Number 3 — long ಮೂ (moo) + ರು." },
+      { id: "ev_4", level: "ev", word: "ನಾಲ್ಕು", translit: "Nalku", english: "4 (Four)", tip: "Number 4 — long ನಾ (naa) + mixed cluster ಲ್ಕು." },
+      { id: "ev_5", level: "ev", word: "ಐದು", translit: "Aidu", english: "5 (Five)", tip: "Number 5 — starts with diphthong ಐ (ai)." },
+      { id: "ev_6", level: "ev", word: "ಆರು", translit: "Aaru", english: "6 (Six)", tip: "Number 6 — long vowel ಆ (aa) + ರು." },
+      { id: "ev_7", level: "ev", word: "ಏಳು", translit: "Elu", english: "7 (Seven)", tip: "Number 7 — long ಏ (ae/e) + retroflex ಳು." },
+      { id: "ev_8", level: "ev", word: "ಎಂಟು", translit: "Entu", english: "8 (Eight)", tip: "Number 8 — short ಎ + anusvara ಎಂ + ಟು." },
+      { id: "ev_9", level: "ev", word: "ಒಂಬತ್ತು", translit: "Ombattu", english: "9 (Nine)", tip: "Number 9 — doubled ತ (ತ್ತು) at the end." },
+      { id: "ev_10", level: "ev", word: "ಹತ್ತು", translit: "Hattu", english: "10 (Ten)", tip: "Number 10 — ಹ + doubled ತ (ತ್ತು)." },
+      { id: "ev_11", level: "ev", word: "ನಮಸ್ಕಾರ", translit: "Namaskara", english: "Hello / Greetings", tip: "Mixed cluster ಸ್ಕಾ (skaa) in the middle." },
+      { id: "ev_12", level: "ev", word: "ಧನ್ಯವಾದ", translit: "Dhanyavada", english: "Thank you", tip: "Aspirated ಧ (dha) + cluster ನ್ಯ (nya)." },
+      { id: "ev_13", level: "ev", word: "ಹೌದು", translit: "Haudu", english: "Yes", tip: "Starts with ಔತ್ವ: ಹೌ (hau)." },
+      { id: "ev_14", level: "ev", word: "ಇಲ್ಲ", translit: "Illa", english: "No", tip: "Short ಇ (i) + doubled ಲ (ಲ್ಲ)." },
+      { id: "ev_15", level: "ev", word: "ಶುಭೋದಯ", translit: "Shubhodaya", english: "Good morning", tip: "Includes aspirated ಭೋ (bho)." },
+      { id: "ev_16", level: "ev", word: "ನೀರು", translit: "Neeru", english: "Water", tip: "Long ನೀ (nee) + ರು." },
+      { id: "ev_17", level: "ev", word: "ಮನೆ", translit: "Mane", english: "Home / House", tip: "Two crisp syllables: ಮ (ma) + ನೆ (ne)." },
+      { id: "ev_18", level: "ev", word: "ಶಾಲೆ", translit: "Shaale", english: "School", tip: "Palatal ಶಾ (shaa) + ಲೆ (le)." },
+      { id: "ev_19", level: "ev", word: "ಪುಸ್ತಕ", translit: "Pustaka", english: "Book", tip: "Mixed cluster ಸ್ತ (sta)." },
+      { id: "ev_20", level: "ev", word: "ಗೆಳೆಯ", translit: "Geleya", english: "Friend", tip: "Watch the final ಯ (ya), not ಮ." }
     ];
 
 
@@ -2001,6 +2266,15 @@
     const goLearnBtn = document.getElementById("goLearnBtn");
     const goRecallBtn = document.getElementById("goRecallBtn");
     const goPracticeBtn = document.getElementById("goPracticeBtn");
+    const bgLetters = document.getElementById("bgLetters");
+    const spotlightBtn = document.getElementById("spotlightBtn");
+    const spotlightChar = document.getElementById("spotlightChar");
+    const spotlightText = document.getElementById("spotlightText");
+    const homeShareBtn = document.getElementById("homeShareBtn");
+    const homeAboutBtn = document.getElementById("homeAboutBtn");
+    const aboutModalBackdrop = document.getElementById("aboutModalBackdrop");
+    const closeAboutBtn = document.getElementById("closeAboutBtn");
+    const closeAboutDoneBtn = document.getElementById("closeAboutDoneBtn");
     const homeAddCardBtn = document.getElementById("homeAddCardBtn");
     const homeBackBtn = document.getElementById("homeBackBtn");
     const modeIndicator = document.getElementById("modeIndicator");
@@ -2275,7 +2549,7 @@
       if (raw.startsWith("custom_")) {
         return `#CUSTOM-${raw.slice(-4)}`;
       }
-      const m = raw.match(/^(v1|v2|l[1-5])_(\d+)$/i);
+      const m = raw.match(/^(v1|v2|l[1-5]|la|ev)_(\d+)$/i);
       if (m) {
         return `#${m[1].toUpperCase()}-${String(m[2]).padStart(2, "0")}`;
       }
@@ -2345,6 +2619,7 @@
     }
 
     function render() {
+      bgLetters.classList.toggle("hidden", appMode !== "home");
       if (appMode === "home") {
         homeView.classList.remove("hidden");
         workspaceView.classList.add("hidden");
@@ -2407,6 +2682,7 @@
       learnReportId.textContent = learnCode;
       learnWord.textContent = card.word;
       learnTranslit.textContent = card.translit;
+      learnTranslit.style.opacity = "1";
       learnEnglish.textContent = card.english || "Kannada practice item";
       learnTip.textContent = card.tip || "Read each Kannada letter and vowel sign carefully.";
       setStatusBadge(learnStatusBadge, card.id);
@@ -2475,6 +2751,9 @@
       recallTip.textContent = card.tip || "Say the sound aloud before revealing.";
       setStatusBadge(recallStatusBadge, card.id);
 
+      recallTranslit.textContent = card.translit;
+      recallTranslit.style.opacity = "1";
+      recallEnglish.textContent = card.english || "Kannada practice item";
       revealRecallBtn.classList.toggle("hidden", recallRevealed);
       recallPromptHint.classList.toggle("hidden", recallRevealed);
       recallAnswerBox.classList.toggle("hidden", !recallRevealed);
@@ -2633,7 +2912,7 @@
       }
     }
 
-    const LEVEL_ORDER = ["v1", "v2", "kg", "1", "2", "3", "4", "5", "all"];
+    const LEVEL_ORDER = ["v1", "v2", "kg", "1", "2", "3", "4", "5", "la", "ev", "all"];
 
     function getNextLevelMeta(levelId) {
       const idx = LEVEL_ORDER.indexOf(String(levelId));
@@ -2917,6 +3196,49 @@
       if (e.target === feedbackModalBackdrop) closeFeedbackModal();
     });
 
+
+    // Interactive Letter of the Visit pill
+    const SPOTLIGHT = [
+      { ch: "ಧ", label: "Dha (aspirated)" },
+      { ch: "ಅ", label: "a (short)" },
+      { ch: "ಳ", label: "La (retroflex)" },
+      { ch: "ಕ", label: "Ka" },
+      { ch: "ಜ್ಞ", label: "Jna (cluster)" },
+      { ch: "ಣ", label: "Na (retroflex)" },
+      { ch: "ಭ", label: "Bha (aspirated)" },
+      { ch: "ಓ", label: "O (long)" }
+    ];
+    let spotIdx = 0;
+    spotlightBtn.addEventListener("click", () => {
+      spotIdx = (spotIdx + 1) % SPOTLIGHT.length;
+      const item = SPOTLIGHT[spotIdx];
+      spotlightChar.textContent = item.ch;
+      spotlightText.innerHTML = `Letter of the visit: <strong>${item.label} (${item.ch})</strong> · tap to shuffle`;
+    });
+
+    // 1-tap Share button
+    homeShareBtn.addEventListener("click", () => {
+      const shareData = {
+        title: "Kannada Flashcards",
+        text: "Free, ad-free, 100% offline Kannada Flashcards app (KTBS 2026–27) for kids & beginners!",
+        url: APP_URL
+      };
+      if (navigator.share) {
+        navigator.share(shareData).catch(() => copyTextFallback(APP_URL));
+      } else {
+        copyTextFallback(APP_URL);
+      }
+    });
+
+    // About modal
+    function closeAbout() { aboutModalBackdrop.classList.add("hidden"); }
+    homeAboutBtn.addEventListener("click", () => aboutModalBackdrop.classList.remove("hidden"));
+    closeAboutBtn.addEventListener("click", closeAbout);
+    closeAboutDoneBtn.addEventListener("click", closeAbout);
+    aboutModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === aboutModalBackdrop) closeAbout();
+    });
+
     // Wire up listeners
     goLearnBtn.addEventListener("click", () => enterMode("learn"));
     goRecallBtn.addEventListener("click", () => enterMode("recall"));
@@ -3004,6 +3326,10 @@
     });
 
     document.addEventListener("keydown", (event) => {
+      if (!aboutModalBackdrop.classList.contains("hidden")) {
+        if (event.key === "Escape") closeAbout();
+        return;
+      }
       if (!feedbackModalBackdrop.classList.contains("hidden")) {
         if (event.key === "Escape") closeFeedbackModal();
         return;

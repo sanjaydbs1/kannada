@@ -1,4 +1,4 @@
-const CACHE_NAME = "kannada-flashcards-v1.1.0";
+const CACHE_NAME = "kannada-flashcards-v1.2.0";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
