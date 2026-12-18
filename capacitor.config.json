@@ -1,0 +1,6 @@
+{
+  "appId": "com.learnkannada.flashcards",
+  "appName": "Kannada Flashcards",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}

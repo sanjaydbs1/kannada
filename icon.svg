@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#f59e0b"/>
+  <rect x="28" y="28" width="456" height="456" rx="90" fill="#fffbeb"/>
+  <text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle"
+        font-family="Noto Sans Kannada, Nirmala UI, Tunga, sans-serif"
+        font-size="290" font-weight="700" fill="#0f172a">ಅ</text>
+</svg>
