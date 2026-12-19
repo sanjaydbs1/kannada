@@ -1,6 +1,6 @@
 {
   "name": "kannada-flashcards",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
   "description": "Offline Kannada Flashcards app (Learn, Recall, Practice) based on KTBS 2026-27 textbooks.",
   "scripts": {

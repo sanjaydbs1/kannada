@@ -3,6 +3,22 @@
 All notable changes to **Kannada Flashcards** are documented here.
 Versioning follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [v1.3.0] - 2026-12-18
+### Added
+- **5-box Leitner spaced repetition** (intervals: 1, 3, 7, 14, 30 days) prioritizing due & shaky cards in Recall.
+- **Reverse MCQ mode (`EN → KN`)** toggle inside Practice (see English sound → pick the right Kannada letter/word).
+- **Optional 30 / 60-day card-based daily goal** (`Off`, `60d · 10`, `30d · 15`, `Fast · 30`) + gentle streak counter on Home.
+- **Touch swipe navigation** (swipe left/right) with smooth slide transitions.
+- **Automatic dark mode** (`prefers-color-scheme: dark`) using a soft warm-slate palette.
+- **SVG progress ring** on Recall session completion summary.
+- **Google Analytics 4 (`G-K1GRXE3FQV`)** with lightweight events (mode, level, Recall completion, quiz direction, goal, Share, Feedback) — skips cache in `sw.js` so offline mode stays spotless.
+
+### Changed
+- Leaner mobile header (`1 / 15` merged into top bar) + `env(safe-area-inset-bottom)` spacing so `Previous / Next` sit comfortably in the thumb zone.
+- Quieter card hierarchy: larger Kannada script (`62px`) with compact `#ID` and `⚑` icon tucked into the top row.
+- Updated **About** modal privacy line for anonymous online GA4 stats.
+- Cache-busted Service Worker (`kannada-flashcards-v1.3.0`).
+
 ## [v1.2.0] - 2026-12-18
 ### Added
 - Colorful Home screen with scattered pastel Kannada letters, gentle floating drift, turmeric-and-vermilion top ribbon, and interactive **Letter of the visit** pill (pure CSS, zero images).
