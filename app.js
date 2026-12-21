@@ -84,7 +84,7 @@
     }
   }
 
-    const APP_VERSION = "v1.4.3";
+    const APP_VERSION = "v1.4.4";
     const APP_URL = "https://sanjaydbs1.github.io/kannada/";
     const PROGRESS_KEY = "kannada_flashcards_progress_v5";
     const CUSTOM_CARDS_KEY = "kannada_flashcards_custom_v5";

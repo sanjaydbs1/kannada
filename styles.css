@@ -1041,3 +1041,34 @@ button {
 }
 
 #tabAll { min-width: 44px; }
+
+/* v1.4.4: Dark-mode amber contrast, balanced Practice filter, tighter mobile spacing */
+.practice-stage-filter .tabs {
+  display: flex;
+  width: 100%;
+}
+.practice-stage-filter .tab-btn {
+  flex: 1;
+  text-align: center;
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .practice-stage-filter { margin-bottom: 6px; }
+  #practiceCardSection { padding: 14px 14px; gap: 10px; }
+  #practiceCardSection .word-display { font-size: 56px; margin: 2px 0; }
+  #practiceCardSection .options { gap: 7px; }
+  #practiceCardSection .option-btn { padding: 9px 12px; }
+}
+@media (prefers-color-scheme: dark) {
+  .badge-top,
+  .goal-streak,
+  .mode-indicator.practice,
+  .btn-level-toggle,
+  .card-label,
+  .option-key {
+    color: #fde68a !important;
+  }
+  .btn-level-toggle {
+    border-color: rgba(251, 191, 36, 0.5) !important;
+  }
+}

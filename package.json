@@ -1,6 +1,6 @@
 {
   "name": "kannada-flashcards",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "description": "Offline-first Kannada script learning app aligned with Karnataka KTBS Class 1 & 2 textbooks",
   "private": true,
   "scripts": {

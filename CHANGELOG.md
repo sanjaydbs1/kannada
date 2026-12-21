@@ -3,6 +3,13 @@
 All notable changes to **Kannada Flashcards** are documented here.
 Versioning follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [v1.4.4] - 2026-12-21
+### Visual Polish (Dark Mode & Mobile)
+- **Dark-mode amber contrast:** Brightened `.badge-top`, `.goal-streak`, `.mode-indicator.practice`, `.btn-level-toggle`, `.card-label`, and `.option-key` to `#fde68a` in dark mode.
+- **Balanced Practice filter:** `All` and `Practice only` now share the filter bar width evenly (`flex: 1`).
+- **Tighter mobile Practice spacing:** Slightly trimmed vertical padding and gaps so `← Previous` and `Next →` sit comfortably above the fold.
+- Cache-busted Service Worker (`kannada-flashcards-v1.4.4`).
+
 ## [v1.4.3] - 2026-12-21
 ### Changed & Fixed
 - **Custom card level labels:** Fixed display to show `EV`, `V1`, `L1`, etc. instead of `LEV`, `LV1`.
