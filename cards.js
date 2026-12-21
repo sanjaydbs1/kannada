@@ -389,7 +389,7 @@
           level: "kg",
           consonantId: c.id,
           word: c.ch + s.matra,
-          translit: c.stem + s.suffix + c.tag,
+          translit: c.stem + s.suffix + (c.tag || ""),
           english: `${c.ch} + ${s.name}`,
           tip: `${c.label} combined with ${s.name}. ${s.hint}`
         });

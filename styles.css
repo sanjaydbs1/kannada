@@ -1072,3 +1072,24 @@ button {
     border-color: rgba(251, 191, 36, 0.5) !important;
   }
 }
+
+/* v1.4.6: Compact mobile icons & vertical spacing so bottom menu stays visible */
+@media (max-width: 640px) {
+  .workspace-stage { gap: 8px; }
+  .card { padding: 12px 12px; gap: 8px; }
+  .card-head { margin-bottom: 0; }
+  .word-display { font-size: 48px !important; line-height: 1.15; margin: 0 !important; }
+  .card-utility-row { gap: 6px; margin: 0 !important; }
+  .btn-utility { padding: 4px 10px; font-size: 11px; }
+  .learn-box { padding: 8px 10px; gap: 3px; }
+  .learn-translit { font-size: 16px; }
+  .learn-english { font-size: 12.5px; }
+  .learn-tip { font-size: 11.5px; padding-top: 4px; }
+  .learn-rate-row, .recall-rate-row, .nav-row, .action-bar { gap: 6px; }
+  .level-complete-banner { padding: 8px 10px; gap: 6px; }
+  .level-complete-title { font-size: 12.5px; }
+  .mode-icon { width: 34px; height: 34px; font-size: 17px; border-radius: 10px; }
+  .spotlight-char { width: 28px; height: 28px; font-size: 15px; }
+  .nav-row .btn-nav, .action-bar .btn-action { padding: 8px 10px; font-size: 13px; }
+  .hint { font-size: 10.5px; margin-top: 2px; }
+}

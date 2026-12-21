@@ -1,4 +1,4 @@
-const CACHE_NAME = "kannada-flashcards-v1.4.4";
+const CACHE_NAME = "kannada-flashcards-v1.4.6";
 const ASSETS = [
   "./",
   "./index.html",

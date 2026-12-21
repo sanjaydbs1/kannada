@@ -84,7 +84,7 @@
     }
   }
 
-    const APP_VERSION = "v1.4.4";
+    const APP_VERSION = "v1.4.6";
     const APP_URL = "https://sanjaydbs1.github.io/kannada/";
     const PROGRESS_KEY = "kannada_flashcards_progress_v5";
     const CUSTOM_CARDS_KEY = "kannada_flashcards_custom_v5";
@@ -607,6 +607,13 @@
 
     const LEVEL_ORDER = ["v1", "v2", "kg", "1", "2", "3", "4", "5", "la", "ev", "all"];
     function getNextLevelMeta(levelId) {
+      if (String(levelId) === "kg" && activeKgConsonant && activeKgConsonant !== "all") {
+        const cIdx = KAGUNITA_CONSONANTS.findIndex((c) => c.id === activeKgConsonant);
+        if (cIdx !== -1 && cIdx < KAGUNITA_CONSONANTS.length - 1) {
+          const nextC = KAGUNITA_CONSONANTS[cIdx + 1];
+          return { id: "kg", kgConsonant: nextC.id, short: `KG · ${nextC.ch}`, label: nextC.label };
+        }
+      }
       const idx = LEVEL_ORDER.indexOf(String(levelId));
       if (idx === -1 || idx >= LEVEL_ORDER.length - 1) return null;
       return LEVELS.find((l) => l.id === LEVEL_ORDER[idx + 1]) || null;
@@ -614,6 +621,11 @@
     function advanceToNextLevel() {
       const next = getNextLevelMeta(activeLevel);
       if (!next) return;
+      if (next.kgConsonant) {
+        selectKgConsonant(next.kgConsonant);
+        showToast(`Moved to KG · ${next.label}!`);
+        return;
+      }
       selectLevel(next.id);
       showToast(`Moved to ${next.short} · ${next.label}!`);
     }

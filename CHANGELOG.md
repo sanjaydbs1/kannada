@@ -3,6 +3,17 @@
 All notable changes to **Kannada Flashcards** are documented here.
 Versioning follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [v1.4.6] - 2026-12-21
+### Visual Polish
+- **Compact mobile icons & vertical spacing (`styles.css`):** Scaled down mobile glyphs/icons (`.word-display`, `.mode-icon`, `.spotlight-char`) and tightened card, utility-row, and menu padding/gaps while keeping all buttons `>= 44px` tall so `← Previous`, `Next →`, `Shuffle`, and `Reset Level` stay visible above the bottom bar.
+- Cache-busted Service Worker (`kannada-flashcards-v1.4.6`).
+
+## [v1.4.5] - 2026-12-21
+### Fixed
+- **Kagunita (`KG`) next-letter progression (`app.js`):** Finishing a single consonant in **Learn**, **Recall**, or **Practice** now advances to the **next Kagunita consonant** (e.g., `KG · ಕ → KG · ಖ → … → KG · ಳ`) instead of jumping straight to `L1`. Advances to `L1` after `ಳ` or when studying `All 34`.
+- **Fixed `undefined` suffix in Kagunita transliterations (`cards.js`):** Changed `c.stem + s.suffix + c.tag` to `c.stem + s.suffix + (c.tag || "")` (fixes `Ghahaundefined`, etc.).
+- Cache-busted Service Worker (`kannada-flashcards-v1.4.5`).
+
 ## [v1.4.4] - 2026-12-21
 ### Visual Polish (Dark Mode & Mobile)
 - **Dark-mode amber contrast:** Brightened `.badge-top`, `.goal-streak`, `.mode-indicator.practice`, `.btn-level-toggle`, `.card-label`, and `.option-key` to `#fde68a` in dark mode.
