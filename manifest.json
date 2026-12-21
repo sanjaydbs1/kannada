@@ -1,7 +1,7 @@
 {
   "name": "Kannada Flashcards",
   "short_name": "Kannada",
-  "description": "100% offline Kannada script trainer with Varnamala, all 34 Kagunita sets, and 5 KTBS 2026-27 word levels across Learn, Recall, and Practice modes.",
+  "description": "Works offline Kannada script trainer with Varnamala, all 34 Kagunita sets, and 5 KTBS 2026-27 word levels across Learn, Recall, and Practice modes.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

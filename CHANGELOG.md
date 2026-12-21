@@ -3,6 +3,81 @@
 All notable changes to **Kannada Flashcards** are documented here.
 Versioning follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [v1.4.3] - 2026-12-21
+### Changed & Fixed
+- **Custom card level labels:** Fixed display to show `EV`, `V1`, `L1`, etc. instead of `LEV`, `LV1`.
+- **`All` filter button width:** Set `#tabAll { min-width: 44px; }` in `styles.css`.
+- **Wording update:** Replaced `"100% offline"` with `"Works offline"`.
+- **GA4 privacy flags:** Added `allow_google_signals: false` and `allow_ad_personalization_signals: false` to `gtag('config', 'G-K1GRXE3FQV', ...)`.
+- Cache-busted Service Worker (`kannada-flashcards-v1.4.3`).
+
+## [v1.4.2] - 2026-12-21
+### Changed & Fixed
+- **Kept Google Analytics 4 (`G-K1GRXE3FQV`)** and updated `README.md` (removed *"zero external dependencies"*, documented GA4 accurately).
+- **Unified Kagunita transliteration** (`KAGUNITA_SIGNS` in `cards.js`) to match `aa, ee, oo, ē, ō` across all decks (`ē (long)` and `ō (long)`).
+- **v1.3.1 streak migration:** Preserves existing streaks on upgrade when `streakEarnedDate` is missing from older saved `goalState`.
+- **Goal plan migration:** Automatically migrates saved daily goals of `10 → 12` and `30 → 24`.
+- **Touch targets:** All `<button>` elements now have `min-height: 44px` in `styles.css`.
+- **Android packaging docs & scripts:** Added `app.js`, `cards.js`, and `styles.css` to the `README.md` copy list and restored `cap:add`, `cap:sync`, and `cap:open` scripts in `package.json`.
+- Cache-busted Service Worker (`kannada-flashcards-v1.4.2`).
+
+## [v1.4.1] - 2026-12-21
+### Fixed
+- **Restored `#practiceFilterRow`, `#tabAll`, and `#tabPractice`** in `index.html` right above the Practice card (fixes startup crash that prevented cards from rendering in Learn, Recall, and Practice).
+- **Matched custom card form IDs** (`#editCardId`, `#newLevel`, `#newWord`, `#newTranslit`, `#newEnglish`, `#newTip`) between `index.html` and `app.js`, and consolidated add/edit into a single submit handler.
+- **Always show custom card list** (`renderCustomCardManager()`) directly inside `openModal()` every time the pop-up opens, plus after saving/editing/deleting.
+- Cache-busted Service Worker (`kannada-flashcards-v1.4.1`).
+
+### Added
+- **Headless browser test suite (`tests/browser-test.js`)** that launches real Chromium, verifies **Learn**, **Recall**, and **Practice** render cards, tests **adding, editing, and deleting** a custom card, and fails on any console error.
+
+## [v1.4.0] - 2026-12-21
+### Architecture & Testing
+- Split single-file `index.html` into modular **`index.html`**, **`styles.css`**, **`cards.js`**, and **`app.js`**.
+- Updated `sw.js` (`kannada-flashcards-v1.4.0`) to cache all modular files offline while keeping `tests/` out of the cache.
+- Added automated test suite **`tests/run-tests.js`** (`npm test`).
+
+### Accessibility & UX
+- Moved **`All / Practice only`** filter directly onto the **Practice** screen (no longer hidden inside Change level).
+- Raised amber button and badge contrast to pass WCAG AA (`>= 4.5:1`) in light and dark themes.
+- Enlarged **Flag (`⚑`)**, **Home**, and **Change level** tap areas to at least `44×44 px`.
+- Added `lang="kn"` to Kannada script elements across Home, Learn, Recall, Practice, and Custom Cards.
+- Added keyboard focus trapping (`Tab` / `Shift+Tab`) inside all open modals with focus restoration on close.
+
+### Custom Card Management
+- Added **edit**, **delete**, **export (JSON)**, and **import (JSON)** with strict schema validation and safe `textContent` rendering.
+
+## [v1.3.3] - 2026-12-21
+### Security & Reliability
+- Replaced all dynamic `innerHTML` rendering (`optionsContainer`, `levelsGrid`, `homeMasteryStat`, `spotlightText`) with safe `textContent` DOM nodes.
+- Updated `sw.js` cache cleanup to delete **only** old caches starting with `"kannada-flashcards-"` and bumped cache to `kannada-flashcards-v1.3.3`.
+
+### Curriculum & Pedagogy Fixes
+- Fixed `"Kaudhi"` → `"Kaudi"` (`#L3-12`).
+- Corrected long vowel sound descriptions for `ಓ`, `ಕೇ` (`ಕೇಸರಿ`), and `ಕೋ` (`ಕೋತಿ`) — clearly explained as long `e`/`o`, not `ee`/`oo`.
+- Unified long-vowel transliteration across all decks (`aa`, `ee`, `oo` + `ē`, `ō`), including `Kaage`, `Kōti`, `Mēke`, `Kēsari`, `Santōsha`, and `Ōta`.
+- Rewrote `ಸಂತೋಷ` tip to reference only retroflex `ಷ` (removed mention of `ಶ` as retroflex).
+- Applied Leitner due-card prioritization to decks of **15 cards or fewer** too (`V1`, single-consonant `KG`).
+- **Learn mode `✓ Got it`** marks cards seen without advancing their Leitner box (only **Recall** and **Practice** promote boxes).
+- **Daily goal & streak fixes:** Streak now resets when yesterday's active goal was missed; pacing options updated accurately for 697 cards (`60d · 12`, `47d · 15`, `30d · 24`).
+
+## [v1.3.2] - 2026-12-21
+### Fixed
+- **Practice > "Practice only" frozen session list:** Answering a card correctly no longer shrinks the list mid-session or shifts stale MCQ options/feedback onto the next card.
+- **Anti-spam counting:** Repeated taps on the same card on the same day can no longer inflate the daily count, streak, or jump multiple Leitner boxes.
+- **Reset Level confirmation:** Added a confirmation prompt before resetting a level, with a stronger warning when resetting `ALL`.
+
+### Added
+- **Restored `🔊 Listen` button** (`kn-IN` speech synthesis with graceful fallback message when unavailable on the device).
+- **Restored `Hide/Show English hint` toggle** in **Learn** and **Recall** (persisted in `localStorage`).
+- Cache-busted Service Worker (`kannada-flashcards-v1.3.2`).
+
+## [v1.3.1] - 2026-12-21
+### Added
+- **Session resume (`kannada_flashcards_session_v1`):** Remembers your last mode, level, Kagunita consonant, quiz direction, and per-deck card index across visits.
+- **Continue where you left off** banner button on Home (shown once a session exists) for 1-tap resume.
+- Cache-busted Service Worker (`kannada-flashcards-v1.3.1`).
+
 ## [v1.3.0] - 2026-12-18
 ### Added
 - **5-box Leitner spaced repetition** (intervals: 1, 3, 7, 14, 30 days) prioritizing due & shaky cards in Recall.
