@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Kannada Flashcards — Learn, Recall &amp; Practice (v1.4.6)</title>
+  <title>Kannada Flashcards — Learn, Recall &amp; Practice (v1.5.0)</title>
   <meta name="theme-color" content="#f59e0b" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
@@ -42,16 +42,23 @@
       <header>
         <div class="badge-top">KTBS 2026–27 · Works offline · No Ads</div>
         <h1>Kannada Flashcards</h1>
-        <p class="subtitle">Learn · Recall · Practice — built on spaced repetition.</p>
+        <p id="homeSubtitle" class="subtitle">Learn · Recall · Practice — built on spaced repetition.</p>
         <button id="spotlightBtn" type="button" class="spotlight-pill" title="Tap for another letter">
           <span id="spotlightChar" lang="kn" class="spotlight-char kannada-text">ಧ</span>
           <span id="spotlightText">Letter of the visit: <strong>Dha (ಧ)</strong></span>
         </button>
       </header>
 
+      <div class="lang-pill-bar" role="group" aria-label="Learning language">
+        <button type="button" class="lang-pill active" data-lang="en">English</button>
+        <button type="button" class="lang-pill" data-lang="ta" lang="ta">தமிழ்</button>
+        <button type="button" class="lang-pill" data-lang="hi" lang="hi">हिन्दी</button>
+      </div>
+      <div id="langShareHint" class="lang-share-hint hidden"></div>
+
       <button id="continueBanner" type="button" class="continue-banner hidden">
         <span class="continue-meta">
-          <span class="continue-title">Continue where you left off</span>
+          <span id="continueTitle" class="continue-title">Continue where you left off</span>
           <span id="continueSubText" class="continue-sub"></span>
         </span>
         <span class="continue-arrow">→</span>
@@ -62,10 +69,10 @@
           <span class="mode-icon">📖</span>
           <span class="mode-body">
             <span class="mode-head">
-              <span class="mode-title">1. Learn</span>
-              <span class="mode-pill">Answers shown</span>
+              <span id="m1Title" class="mode-title">1. Learn</span>
+              <span id="m1Pill" class="mode-pill">Answers shown</span>
             </span>
-            <span class="mode-desc">Study vowels, consonants, Kagunita, look-alikes, and words with English equivalents &amp; tips.</span>
+            <span id="m1Desc" class="mode-desc">Study vowels, consonants, Kagunita, look-alikes, and words with English equivalents &amp; tips.</span>
           </span>
         </button>
 
@@ -73,10 +80,10 @@
           <span class="mode-icon">🧠</span>
           <span class="mode-body">
             <span class="mode-head">
-              <span class="mode-title">2. Recall</span>
-              <span class="mode-pill">Spaced · 15 cards</span>
+              <span id="m2Title" class="mode-title">2. Recall</span>
+              <span id="m2Pill" class="mode-pill">Spaced · 15 cards</span>
             </span>
-            <span class="mode-desc">5-box Leitner recall drill: due &amp; tricky cards come back sooner, unseen cards fill the rest.</span>
+            <span id="m2Desc" class="mode-desc">5-box Leitner recall drill: due &amp; tricky cards come back sooner, unseen cards fill the rest.</span>
           </span>
         </button>
 
@@ -84,10 +91,10 @@
           <span class="mode-icon">✓</span>
           <span class="mode-body">
             <span class="mode-head">
-              <span class="mode-title">3. Practice</span>
-              <span class="mode-pill">KN ↔ EN MCQ</span>
+              <span id="m3Title" class="mode-title">3. Practice</span>
+              <span id="m3Pill" class="mode-pill">KN ↔ EN MCQ</span>
             </span>
-            <span class="mode-desc">4-option quizzes in both directions—Kannada → English and Reverse English → Kannada.</span>
+            <span id="m3Desc" class="mode-desc">4-option quizzes in both directions—Kannada → English and Reverse English → Kannada.</span>
           </span>
         </button>
       </div>
@@ -124,7 +131,7 @@
           <button id="homeFeedbackBtn" type="button" class="btn-text-link">Report an error</button>
         </div>
         <div class="credit-line">
-          Built by <strong>Sanjay</strong> · Built with AI · <span id="appVersionLabel">Version v1.4.6</span>
+          Built by <strong>Sanjay</strong> · Built with AI · <span id="appVersionLabel">Version v1.5.0</span>
         </div>
       </div>
     </section>
@@ -194,6 +201,8 @@
               </span>
             </div>
             <div id="learnWord" lang="kn" class="kannada-text word-display">ಅ</div>
+            <div id="learnBridgeChip" class="bridge-chip hidden"></div>
+            <div id="learnBridgeNote" class="bridge-note hidden"></div>
             <div class="card-utility-row">
               <button id="learnListenBtn" type="button" class="btn-utility" aria-label="Listen to Kannada pronunciation">🔊 Listen</button>
               <button id="learnHintToggleBtn" type="button" class="btn-utility">Hide English hint</button>
@@ -241,6 +250,8 @@
               </div>
               <button id="revealRecallBtn" type="button" class="btn-reveal btn-indigo">Reveal answer</button>
               <div id="recallAnswerBox" class="recall-answer hidden">
+                <div id="recallBridgeChip" class="bridge-chip hidden"></div>
+                <div id="recallBridgeNote" class="bridge-note hidden"></div>
                 <div id="recallHintHiddenMsg" class="hint-placeholder hidden">English hint hidden — tap "Show English hint" to view.</div>
                 <div id="recallTranslit" class="recall-translit">A (short)</div>
                 <div id="recallEnglish" class="recall-english">Short vowel 'a' as in America</div>
@@ -457,6 +468,8 @@
   </div>
 
   <script src="cards.js"></script>
+  <script src="i18n-ta.js"></script>
+  <script src="i18n-hi.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

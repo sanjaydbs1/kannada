@@ -1093,3 +1093,72 @@ button {
   .nav-row .btn-nav, .action-bar .btn-action { padding: 8px 10px; font-size: 13px; }
   .hint { font-size: 10.5px; margin-top: 2px; }
 }
+
+/* v1.5.0: English / Tamil / Hindi bridge switcher & chips */
+.lang-pill-bar {
+  display: flex;
+  background: var(--card);
+  border: 1.5px solid var(--slate-border);
+  border-radius: 14px;
+  padding: 3px;
+  gap: 3px;
+  box-shadow: 0 6px 14px -10px rgba(15, 23, 42, 0.25);
+}
+.lang-pill {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+  padding: 6px 8px;
+}
+.lang-pill.active {
+  background: var(--amber);
+  color: #ffffff;
+}
+.lang-share-hint {
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: var(--soft);
+  margin-top: -4px;
+}
+.bridge-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--amber-soft);
+  border: 1.5px solid var(--amber-border);
+  color: var(--amber-dark);
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  max-width: 100%;
+}
+.bridge-note {
+  font-size: 11.5px;
+  color: var(--indigo);
+  background: var(--indigo-soft);
+  border: 1px solid var(--indigo-border);
+  border-radius: 10px;
+  padding: 4px 10px;
+  text-align: center;
+  max-width: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  .bridge-chip {
+    color: #fde68a;
+  }
+  .bridge-note {
+    color: #c7d2fe;
+  }
+}
+@media (max-width: 640px) {
+  .bridge-chip { font-size: 13px; padding: 4px 10px; }
+  .bridge-note { font-size: 11px; padding: 3px 8px; }
+}

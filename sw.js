@@ -1,9 +1,11 @@
-const CACHE_NAME = "kannada-flashcards-v1.4.6";
+const CACHE_NAME = "kannada-flashcards-v1.5.0";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./cards.js",
+  "./i18n-ta.js",
+  "./i18n-hi.js",
   "./app.js",
   "./manifest.json",
   "./icon.svg"

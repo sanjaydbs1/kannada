@@ -10,7 +10,8 @@ Built by **Sanjay** as an AI-assisted educational project designed to help learn
 - **Feedback / Error Reports:** `sanchins@gmail.com` (every card includes a permanent Index ID like `#V1-03` for quick reporting).
 - **Kid-Safe & Private:** Zero ads, zero login — progress stays on your device. Anonymous online usage stats are measured via **Google Analytics 4** (skipped cleanly by the service worker when offline).
 
-## What's Inside (697 Cards)
+## What's Inside (697 Cards · English · தமிழ் · हिन्दी)
+- **Language Bridge Switcher (`?lang=en|ta|hi`)** — Learn Kannada through **English**, **தமிழ் (Tamil)**, or **हिन्दी (Hindi/Devanagari)** with script-to-script bridge chips, honest sound-gap notes, and shareable deep links.
 - **Learn** — Audio button (`🔊 Listen` with graceful fallback), English equivalents, reading tips, and an optional **`Hide English hint`** toggle.
 - **Recall** — 5-box Leitner spaced repetition with **15 fresh non-repeating cards** per session (persisted in `localStorage`).
 - **Practice** — 4-option MCQ quizzes in both `KN → EN` and Reverse `EN → KN` directions, with a visible **`All / Practice only`** filter and frozen review sessions.
@@ -31,7 +32,7 @@ npm run test:browser
 ```
 
 ## Package as a Standalone Android `.apk`
-Copy `index.html`, `styles.css`, `cards.js`, `app.js`, `manifest.json`, `sw.js`, and `icon.svg` into a `www/` subfolder, then run:
+Copy `index.html`, `styles.css`, `cards.js`, `i18n-ta.js`, `i18n-hi.js`, `app.js`, `manifest.json`, `sw.js`, and `icon.svg` into a `www/` subfolder, then run:
 ```bash
 npm install
 npm run cap:add

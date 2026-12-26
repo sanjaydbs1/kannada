@@ -3,6 +3,15 @@
 All notable changes to **Kannada Flashcards** are documented here.
 Versioning follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [v1.5.0] - 2026-12-26
+### Added
+- **Multi-language learning bridge (`English` · `தமிழ்` · `हिन्दी`):** Added compact 3-pill switcher on Home (`kannada_flashcards_lang_v1` in `localStorage`) backed by offline packs `i18n-ta.js` and `i18n-hi.js` covering all 187 core cards and all 510 Kagunita forms.
+- **Script-to-script bridge chips & sound-gap notes:** Shows direct equivalents (e.g., `ಅ = அ`, `ಆ = आ`) and honest notes where Tamil/Hindi differ from Kannada (aspirated sounds, short/long `ಎ/ಏ` and `ಒ/ಓ`, retroflex `ಳ`).
+- **Shareable deep links (`?lang=ta`, `?lang=hi`):** Opening a shared link automatically selects that learning language and saves it locally. The **Share** button includes `?lang=` when a non-English bridge is active.
+- **Localized UI & MCQ Practice:** Switches `KN ↔ TA` / `KN ↔ HI` direction buttons, card hint toggle, Recall prompt labels, and MCQ choices using `lang="ta"` / `lang="hi"` attributes for accessibility. Custom cards fall back cleanly to English.
+- Cache-busted Service Worker (`kannada-flashcards-v1.5.0`) caching `i18n-ta.js` and `i18n-hi.js`.
+
+
 ## [v1.4.6] - 2026-12-21
 ### Visual Polish
 - **Compact mobile icons & vertical spacing (`styles.css`):** Scaled down mobile glyphs/icons (`.word-display`, `.mode-icon`, `.spotlight-char`) and tightened card, utility-row, and menu padding/gaps while keeping all buttons `>= 44px` tall so `← Previous`, `Next →`, `Shuffle`, and `Reset Level` stay visible above the bottom bar.

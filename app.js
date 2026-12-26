@@ -1,4 +1,4 @@
-/* Kannada Flashcards v1.4.0 — Application Logic Module */
+/* Kannada Flashcards v1.5.0 — Application Logic Module */
 (function () {
   "use strict";
   const DATA = window.KANNADA_DATA;
@@ -84,7 +84,7 @@
     }
   }
 
-    const APP_VERSION = "v1.4.6";
+    const APP_VERSION = "v1.5.0";
     const APP_URL = "https://sanjaydbs1.github.io/kannada/";
     const PROGRESS_KEY = "kannada_flashcards_progress_v5";
     const CUSTOM_CARDS_KEY = "kannada_flashcards_custom_v5";
@@ -93,6 +93,39 @@
     const GOAL_KEY = "kannada_flashcards_goal_v1";
     const SESSION_KEY = "kannada_flashcards_session_v1";
     const HIDE_HINT_KEY = "kannada_flashcards_hide_hint_v1";
+    const LANG_KEY = "kannada_flashcards_lang_v1";
+    const VALID_LANGS = new Set(["en", "ta", "hi"]);
+    const EN_UI = {
+      homeSub: "Learn · Recall · Practice — built on spaced repetition.",
+      contTitle: "Continue where you left off",
+      m1Name: "1. Learn",
+      m1Pill: "Answers shown",
+      m1Desc: "Study vowels, consonants, Kagunita, look-alikes, and words with English equivalents & tips.",
+      m2Name: "2. Recall",
+      m2Pill: "Spaced · 15 cards",
+      m2Desc: "5-box Leitner recall drill: due & tricky cards come back sooner, unseen cards fill the rest.",
+      m3Name: "3. Practice",
+      m3Pill: "KN ↔ EN MCQ",
+      m3Desc: "4-option quizzes in both directions—Kannada → English and Reverse English → Kannada.",
+      dirA: "KN → EN",
+      dirB: "EN → KN",
+      tabAll: "All",
+      tabPractice: "Practice only",
+      hideHint: "Hide English hint",
+      showHint: "Show English hint",
+      hintHiddenMsg: 'English hint hidden — tap "Show English hint" to view.',
+      listen: "🔊 Listen",
+      reveal: "Reveal answer",
+      promptHint: "Say it aloud first, then tap to check.",
+      flagReview: "Flag for review",
+      gotIt: "✓ Got it",
+      needPractice: "Need practice",
+      prev: "← Previous",
+      next: "Next →",
+      recallLabel: "Recall",
+      learnLabel: "Learn",
+      practiceLabel: "Practice"
+    };
     const RECALL_SET_SIZE = 15;
     const FEEDBACK_EMAIL = "sanchins@gmail.com";
     const LEITNER_DAYS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
@@ -142,6 +175,56 @@
     let quizDirection = sessionState.quizDirection === "en_kn" ? "en_kn" : "kn_en"; // "kn_en" | "en_kn"
 
     let hideEnglishHint = loadJSON(HIDE_HINT_KEY, false) === true;
+    let activeLang = (function () {
+      try {
+        const param = new URLSearchParams(window.location.search).get("lang");
+        const norm = param ? param.trim().toLowerCase() : "";
+        if (VALID_LANGS.has(norm)) {
+          saveJSON(LANG_KEY, norm);
+          return norm;
+        }
+      } catch (e) {}
+      const saved = String(loadJSON(LANG_KEY, "en") || "en").toLowerCase();
+      return VALID_LANGS.has(saved) ? saved : "en";
+    })();
+
+    function getLangPack() {
+      if (activeLang === "ta" && window.KANNADA_I18N_TA) return window.KANNADA_I18N_TA;
+      if (activeLang === "hi" && window.KANNADA_I18N_HI) return window.KANNADA_I18N_HI;
+      return null;
+    }
+    function getUI() {
+      const pack = getLangPack();
+      return pack && pack.ui ? { ...EN_UI, ...pack.ui } : EN_UI;
+    }
+    function getLocalizedCard(card) {
+      if (!card) return { bridge: "", translit: "", meaning: "", tip: "", note: "", scriptLang: "en" };
+      const pack = getLangPack();
+      if (pack && typeof pack.getCard === "function") {
+        const loc = pack.getCard(card);
+        if (loc && loc.translit) {
+          return {
+            bridge: loc.bridge || `${card.word} = ${loc.translit}`,
+            translit: loc.translit,
+            meaning: loc.meaning || card.english || "",
+            tip: loc.tip || card.tip || "",
+            note: loc.note || "",
+            scriptLang: pack.code
+          };
+        }
+      }
+      return {
+        bridge: "",
+        translit: card.translit,
+        meaning: card.english || "Kannada practice item",
+        tip: card.tip || "Read each letter and vowel sign carefully.",
+        note: "",
+        scriptLang: "en"
+      };
+    }
+    function getShareUrl() {
+      return activeLang === "en" ? APP_URL : `${APP_URL}?lang=${activeLang}`;
+    }
     let practiceOnlyDeck = [];
     let deckOrder = [];
     let currentIndex = 0;
@@ -166,6 +249,23 @@
     const homeView = document.getElementById("homeView");
     const workspaceView = document.getElementById("workspaceView");
     const homeMasteryStat = document.getElementById("homeMasteryStat");
+    const homeSubtitle = document.getElementById("homeSubtitle");
+    const continueTitle = document.getElementById("continueTitle");
+    const m1Title = document.getElementById("m1Title");
+    const m1Pill = document.getElementById("m1Pill");
+    const m1Desc = document.getElementById("m1Desc");
+    const m2Title = document.getElementById("m2Title");
+    const m2Pill = document.getElementById("m2Pill");
+    const m2Desc = document.getElementById("m2Desc");
+    const m3Title = document.getElementById("m3Title");
+    const m3Pill = document.getElementById("m3Pill");
+    const m3Desc = document.getElementById("m3Desc");
+    const langPills = Array.from(document.querySelectorAll(".lang-pill"));
+    const langShareHint = document.getElementById("langShareHint");
+    const learnBridgeChip = document.getElementById("learnBridgeChip");
+    const learnBridgeNote = document.getElementById("learnBridgeNote");
+    const recallBridgeChip = document.getElementById("recallBridgeChip");
+    const recallBridgeNote = document.getElementById("recallBridgeNote");
     const appVersionLabel = document.getElementById("appVersionLabel");
     const spotlightBtn = document.getElementById("spotlightBtn");
     const spotlightChar = document.getElementById("spotlightChar");
@@ -430,8 +530,71 @@
       }
     }
 
+    function applyLanguageUI() {
+      const ui = getUI();
+      langPills.forEach((btn) => {
+        const isAct = btn.dataset.lang === activeLang;
+        btn.classList.toggle("active", isAct);
+        btn.setAttribute("aria-pressed", String(isAct));
+      });
+      if (activeLang === "en") {
+        langShareHint.classList.add("hidden");
+        langShareHint.textContent = "";
+      } else {
+        langShareHint.textContent = `Share link: ?lang=${activeLang}`;
+        langShareHint.classList.remove("hidden");
+      }
+      homeSubtitle.textContent = ui.homeSub;
+      homeSubtitle.setAttribute("lang", activeLang);
+      continueTitle.textContent = ui.contTitle;
+      m1Title.textContent = ui.m1Name;
+      m1Pill.textContent = ui.m1Pill;
+      m1Desc.textContent = ui.m1Desc;
+      m2Title.textContent = ui.m2Name;
+      m2Pill.textContent = ui.m2Pill;
+      m2Desc.textContent = ui.m2Desc;
+      m3Title.textContent = ui.m3Name;
+      m3Pill.textContent = ui.m3Pill;
+      m3Desc.textContent = ui.m3Desc;
+
+      dirKnEnBtn.textContent = ui.dirA;
+      dirEnKnBtn.textContent = ui.dirB;
+      tabAll.textContent = ui.tabAll;
+      tabPractice.textContent = ui.tabPractice;
+      learnListenBtn.textContent = ui.listen;
+      recallListenBtn.textContent = ui.listen;
+      revealRecallBtn.textContent = ui.reveal;
+      recallPromptHint.textContent = ui.promptHint;
+      learnPracticeBtn.textContent = ui.flagReview;
+      learnGotItBtn.textContent = ui.gotIt;
+      recallNeedPracticeBtn.textContent = ui.needPractice;
+      recallGotItBtn.textContent = ui.gotIt;
+      prevBtn.textContent = ui.prev;
+      learnHintHiddenMsg.textContent = ui.hintHiddenMsg;
+      recallHintHiddenMsg.textContent = ui.hintHiddenMsg;
+    }
+
+    function setLanguage(lang) {
+      const norm = String(lang || "en").toLowerCase();
+      if (!VALID_LANGS.has(norm) || norm === activeLang) return;
+      activeLang = norm;
+      saveJSON(LANG_KEY, activeLang);
+      trackEvent("language_changed", { lang: activeLang });
+      if (appMode === "practice") {
+        const deck = getActivePracticeDeck();
+        if (deck[currentIndex]) {
+          selectedChoiceIndex = null;
+          currentChoices = generateChoicesForCard(deck[currentIndex]);
+        }
+      }
+      render();
+      const label = activeLang === "ta" ? "தமிழ்" : activeLang === "hi" ? "हिन्दी" : "English";
+      showToast(`Language: ${label}`);
+    }
+
     function applyHintToggleUI() {
-      const label = hideEnglishHint ? "Show English hint" : "Hide English hint";
+      const ui = getUI();
+      const label = hideEnglishHint ? ui.showHint : ui.hideHint;
       learnHintToggleBtn.textContent = label;
       recallHintToggleBtn.textContent = label;
       learnHintToggleBtn.classList.toggle("active", hideEnglishHint);
@@ -442,13 +605,17 @@
       learnEnglish.classList.toggle("hint-hidden", hideEnglishHint);
       recallTranslit.classList.toggle("hint-hidden", hideEnglishHint);
       recallEnglish.classList.toggle("hint-hidden", hideEnglishHint);
+      learnBridgeChip.classList.toggle("hint-hidden", hideEnglishHint);
+      learnBridgeNote.classList.toggle("hint-hidden", hideEnglishHint);
+      recallBridgeChip.classList.toggle("hint-hidden", hideEnglishHint);
+      recallBridgeNote.classList.toggle("hint-hidden", hideEnglishHint);
     }
 
     function toggleEnglishHint() {
       hideEnglishHint = !hideEnglishHint;
       saveJSON(HIDE_HINT_KEY, hideEnglishHint);
       applyHintToggleUI();
-      showToast(hideEnglishHint ? "English hints hidden" : "English hints shown");
+      showToast(hideEnglishHint ? "Hints hidden" : "Hints shown");
     }
 
     function isCardDue(cardId) {
@@ -532,7 +699,8 @@
         return `${modeName} · ${levelLabel} · 15-card set`;
       }
       const cardNum = (Number(sessionState.index) || 0) + 1;
-      const dirText = sessionState.mode === "practice" ? (sessionState.quizDirection === "en_kn" ? " · EN→KN" : " · KN→EN") : "";
+      const ui = getUI();
+      const dirText = sessionState.mode === "practice" ? ` · ${sessionState.quizDirection === "en_kn" ? ui.dirB : ui.dirA}` : "";
       return `${modeName} · ${levelLabel} · Card ${cardNum}${dirText}`;
     }
 
@@ -594,14 +762,26 @@
       const sourcePool = String(card.level) === "kg" && activeLevel === "kg"
         ? getCardsForLevel("kg")
         : getAllCards().filter((c) => String(c.level) === String(card.level));
-      let uniquePool = sourcePool.filter((c) => c.id !== card.id && c.translit !== card.translit);
+      const targetLoc = getLocalizedCard(card);
+      const getLabel = (c) => (quizDirection === "en_kn" ? c.word : getLocalizedCard(c).translit);
+      const targetLabel = quizDirection === "en_kn" ? card.word : targetLoc.translit;
+      let uniquePool = sourcePool.filter((c) => c.id !== card.id && getLabel(c) !== targetLabel);
       if (uniquePool.length < 3) {
-        uniquePool = [...uniquePool, ...getAllCards().filter((c) => c.id !== card.id && c.translit !== card.translit)];
+        uniquePool = [...uniquePool, ...getAllCards().filter((c) => c.id !== card.id && getLabel(c) !== targetLabel)];
       }
-      const wrongCards = shuffleArray(uniquePool).slice(0, 3);
+      const seen = new Set([targetLabel]);
+      const wrongCards = [];
+      for (const cand of shuffleArray(uniquePool)) {
+        const lbl = getLabel(cand);
+        if (!seen.has(lbl)) {
+          seen.add(lbl);
+          wrongCards.push(cand);
+          if (wrongCards.length === 3) break;
+        }
+      }
       return shuffleArray([
-        { text: quizDirection === "en_kn" ? card.word : card.translit, isCorrect: true },
-        ...wrongCards.map((c) => ({ text: quizDirection === "en_kn" ? c.word : c.translit, isCorrect: false }))
+        { text: targetLabel, isCorrect: true },
+        ...wrongCards.map((c) => ({ text: getLabel(c), isCorrect: false }))
       ]);
     }
 
@@ -732,6 +912,7 @@
     }
 
     function render() {
+      applyLanguageUI();
       bgLetters.classList.toggle("hidden", appMode !== "home");
       if (appMode === "home") {
         homeView.classList.remove("hidden");
@@ -752,7 +933,8 @@
       practiceCount.textContent = levelCards.filter((c) => progress[c.id] === "practice" || isCardDue(c.id)).length;
 
       modeIndicator.className = `mode-indicator ${appMode}`;
-      modeIndicator.textContent = appMode === "learn" ? "Learn" : appMode === "recall" ? "Recall" : "Practice";
+      const ui = getUI();
+      modeIndicator.textContent = appMode === "learn" ? ui.learnLabel : appMode === "recall" ? ui.recallLabel : ui.practiceLabel;
       newRecallSetBtn.classList.toggle("hidden", appMode !== "recall");
       shuffleBtn.classList.toggle("hidden", appMode === "recall");
       practiceFilterRow.classList.toggle("hidden", appMode !== "practice");
@@ -778,10 +960,28 @@
       learnIdBadge.textContent = formatCardIndex(card);
       setBoxBadge(learnBoxBadge, card.id);
       setStatusBadge(learnStatusBadge, card.id);
+      const loc = getLocalizedCard(card);
       learnWord.textContent = card.word;
-      learnTranslit.textContent = card.translit;
-      learnEnglish.textContent = card.english || "Kannada practice item";
-      learnTip.textContent = card.tip || "Read each letter and vowel sign carefully.";
+      if (loc.bridge) {
+        learnBridgeChip.textContent = loc.bridge;
+        learnBridgeChip.setAttribute("lang", loc.scriptLang);
+        learnBridgeChip.classList.remove("hidden");
+      } else {
+        learnBridgeChip.classList.add("hidden");
+      }
+      if (loc.note) {
+        learnBridgeNote.textContent = loc.note;
+        learnBridgeNote.setAttribute("lang", loc.scriptLang);
+        learnBridgeNote.classList.remove("hidden");
+      } else {
+        learnBridgeNote.classList.add("hidden");
+      }
+      learnTranslit.textContent = loc.translit;
+      learnTranslit.setAttribute("lang", loc.scriptLang);
+      learnEnglish.textContent = loc.meaning;
+      learnEnglish.setAttribute("lang", loc.scriptLang);
+      learnTip.textContent = loc.tip;
+      learnTip.setAttribute("lang", loc.scriptLang);
 
       cardCounter.textContent = `${currentIndex + 1} / ${deckOrder.length}`;
       progressBar.style.width = `${((currentIndex + 1) / deckOrder.length) * 100}%`;
@@ -799,7 +999,7 @@
       } else {
         nextBtn.disabled = isLast;
         nextBtn.classList.remove("btn-next-level");
-        nextBtn.textContent = "Next →";
+        nextBtn.textContent = getUI().next;
         learnCompleteBanner.classList.add("hidden");
       }
     }
@@ -836,10 +1036,28 @@
       recallIdBadge.textContent = formatCardIndex(card);
       setBoxBadge(recallBoxBadge, card.id);
       setStatusBadge(recallStatusBadge, card.id);
+      const loc = getLocalizedCard(card);
       recallWord.textContent = card.word;
-      recallTranslit.textContent = card.translit;
-      recallEnglish.textContent = card.english || "Kannada practice item";
-      recallTip.textContent = card.tip || "Say it aloud before revealing.";
+      if (loc.bridge) {
+        recallBridgeChip.textContent = loc.bridge;
+        recallBridgeChip.setAttribute("lang", loc.scriptLang);
+        recallBridgeChip.classList.remove("hidden");
+      } else {
+        recallBridgeChip.classList.add("hidden");
+      }
+      if (loc.note) {
+        recallBridgeNote.textContent = loc.note;
+        recallBridgeNote.setAttribute("lang", loc.scriptLang);
+        recallBridgeNote.classList.remove("hidden");
+      } else {
+        recallBridgeNote.classList.add("hidden");
+      }
+      recallTranslit.textContent = loc.translit;
+      recallTranslit.setAttribute("lang", loc.scriptLang);
+      recallEnglish.textContent = loc.meaning;
+      recallEnglish.setAttribute("lang", loc.scriptLang);
+      recallTip.textContent = loc.tip;
+      recallTip.setAttribute("lang", loc.scriptLang);
 
       revealRecallBtn.classList.toggle("hidden", recallRevealed);
       recallPromptHint.classList.toggle("hidden", recallRevealed);
@@ -851,7 +1069,7 @@
       prevBtn.disabled = recallIndex === 0;
       nextBtn.disabled = recallIndex === recallDeck.length - 1;
       nextBtn.classList.remove("btn-next-level");
-      nextBtn.textContent = "Next →";
+      nextBtn.textContent = getUI().next;
     }
 
     function renderPractice() {
@@ -882,11 +1100,14 @@
       practiceIdBadge.textContent = formatCardIndex(card);
       setStatusBadge(cardStatusBadge, card.id);
 
+      const loc = getLocalizedCard(card);
       if (quizDirection === "en_kn") {
         frontWord.className = "word-display prompt-english";
-        frontWord.textContent = card.translit;
+        frontWord.setAttribute("lang", loc.scriptLang);
+        frontWord.textContent = loc.translit;
       } else {
         frontWord.className = "kannada-text word-display";
+        frontWord.setAttribute("lang", "kn");
         frontWord.textContent = card.word;
       }
 
@@ -933,11 +1154,13 @@
       } else {
         const ok = currentChoices[selectedChoiceIndex].isCorrect;
         feedbackPanel.className = ok ? "feedback correct" : "feedback wrong";
-        const meaningPart = card.english ? ` (${card.english})` : "";
+        const meaningPart = loc.meaning ? ` (${loc.meaning})` : "";
+        feedbackTitle.setAttribute("lang", loc.scriptLang);
         feedbackTitle.textContent = ok
-          ? `✓ Correct! ${card.word} = "${card.translit}"${meaningPart}.`
-          : `Not quite — ${card.word} = "${card.translit}"${meaningPart}.`;
-        feedbackDetail.textContent = card.tip || "Read each letter carefully.";
+          ? `✓ Correct! ${card.word} = "${loc.translit}"${meaningPart}.`
+          : `Not quite — ${card.word} = "${loc.translit}"${meaningPart}.`;
+        feedbackDetail.setAttribute("lang", loc.scriptLang);
+        feedbackDetail.textContent = loc.tip || "Read each letter carefully.";
       }
 
       const isLast = currentIndex === deck.length - 1;
@@ -957,7 +1180,7 @@
       } else {
         nextBtn.disabled = isLast;
         nextBtn.classList.remove("btn-next-level");
-        nextBtn.textContent = "Next →";
+        nextBtn.textContent = getUI().next;
         practiceCompleteBanner.classList.add("hidden");
       }
     }
@@ -1307,11 +1530,16 @@
       });
     });
 
+    langPills.forEach((btn) => {
+      btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+    });
+
     homeShareBtn.addEventListener("click", () => {
-      trackEvent("share_clicked", {});
-      const data = { title: "Kannada Flashcards", text: "Free, ad-free, offline Kannada Flashcards app (Learn → Recall → Practice)!", url: APP_URL };
-      if (navigator.share) navigator.share(data).catch(() => copyTextFallback(APP_URL));
-      else copyTextFallback(APP_URL);
+      const shareUrl = getShareUrl();
+      trackEvent("share_clicked", { lang: activeLang });
+      const data = { title: "Kannada Flashcards", text: "Free, ad-free Kannada Flashcards app — works offline (English · தமிழ் · हिन्दी)!", url: shareUrl };
+      if (navigator.share) navigator.share(data).catch(() => copyTextFallback(shareUrl));
+      else copyTextFallback(shareUrl);
     });
 
     homeAboutBtn.addEventListener("click", () => aboutModalBackdrop.classList.remove("hidden"));
@@ -1428,7 +1656,7 @@
       });
     }
 
-  window.KannadaAppHelpers = { validateImportedCards };
+  window.KannadaAppHelpers = { validateImportedCards, getActiveLang: () => activeLang, getShareUrl };
   document.querySelectorAll(".bg-glyph").forEach((el) => el.setAttribute("lang", "kn"));
 
   const customMgrTitle = document.getElementById("customMgrTitle");
@@ -1576,8 +1804,7 @@
   const _origRenderPractice = renderPractice;
   renderPractice = function () {
     _origRenderPractice();
-    if (quizDirection === "en_kn") {
-      optionsContainer.querySelectorAll(".option-btn .option-left span:last-child").forEach((el) => el.setAttribute("lang", "kn"));
-    }
+    const optLang = quizDirection === "en_kn" ? "kn" : activeLang;
+    optionsContainer.querySelectorAll(".option-btn .option-left span:last-child").forEach((el) => el.setAttribute("lang", optLang));
   };
 })();
