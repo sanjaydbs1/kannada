@@ -1,4 +1,4 @@
-/* Kannada Flashcards v1.5.0 — Application Logic Module */
+/* Kannada Flashcards v1.5.1 — Application Logic Module */
 (function () {
   "use strict";
   const DATA = window.KANNADA_DATA;
@@ -84,7 +84,7 @@
     }
   }
 
-    const APP_VERSION = "v1.5.0";
+    const APP_VERSION = "v1.5.1";
     const APP_URL = "https://sanjaydbs1.github.io/kannada/";
     const PROGRESS_KEY = "kannada_flashcards_progress_v5";
     const CUSTOM_CARDS_KEY = "kannada_flashcards_custom_v5";
@@ -124,7 +124,8 @@
       next: "Next →",
       recallLabel: "Recall",
       learnLabel: "Learn",
-      practiceLabel: "Practice"
+      practiceLabel: "Practice",
+      spotlightPrefix: "Letter of the visit: "
     };
     const RECALL_SET_SIZE = 15;
     const FEEDBACK_EMAIL = "sanchins@gmail.com";
@@ -572,6 +573,7 @@
       prevBtn.textContent = ui.prev;
       learnHintHiddenMsg.textContent = ui.hintHiddenMsg;
       recallHintHiddenMsg.textContent = ui.hintHiddenMsg;
+      if (typeof renderSpotlight === "function") renderSpotlight();
     }
 
     function setLanguage(lang) {
@@ -1491,25 +1493,36 @@
       showToast("Card added!");
     });
 
-    // Spotlight pill
+    // Spotlight pill (localized for English, Tamil, Hindi)
     const SPOTLIGHT = [
-      { ch: "ಧ", label: "Dha (aspirated)" },
-      { ch: "ಅ", label: "a (short)" },
-      { ch: "ಳ", label: "La (retroflex)" },
-      { ch: "ಕ", label: "Ka" },
-      { ch: "ಜ್ಞ", label: "Jna (cluster)" },
-      { ch: "ಣ", label: "Na (retroflex)" },
-      { ch: "ಭ", label: "Bha (aspirated)" }
+      { ch: "ಧ", en: "Dha (aspirated)", ta: "த — மூச்சுடன் (dha)", hi: "ध (महाप्राण)" },
+      { ch: "ಅ", en: "a (short)", ta: "அ (குறில்)", hi: "अ (ह्रस्व)" },
+      { ch: "ಳ", en: "La (retroflex)", ta: "ள (வல்லினம்)", hi: "ळ (मूर्धन्य)" },
+      { ch: "ಕ", en: "Ka", ta: "க (ka)", hi: "क" },
+      { ch: "ಜ್ಞ", en: "Jna (cluster)", ta: "ஜ்ஞ (கூட்டெழுத்து)", hi: "ज्ञ (संयुक्ताक्षर)" },
+      { ch: "ಣ", en: "Na (retroflex)", ta: "ண (வல்லினம்)", hi: "ण (मूर्धन्य)" },
+      { ch: "ಭ", en: "Bha (aspirated)", ta: "ப — மூச்சுடன் (bha)", hi: "भ (महाप्राण)" }
     ];
+    const SPOTLIGHT_PREFIX = {
+      en: "Letter of the visit: ",
+      ta: "இன்றைய எழுத்து: ",
+      hi: "आज का अक्षर: "
+    };
     let spotIdx = 0;
+    function renderSpotlight() {
+      const item = SPOTLIGHT[spotIdx];
+      const prefix = SPOTLIGHT_PREFIX[activeLang] || SPOTLIGHT_PREFIX.en;
+      const label = item[activeLang] || item.en;
+      spotlightChar.textContent = item.ch;
+      spotlightText.setAttribute("lang", activeLang);
+      spotlightText.textContent = prefix;
+      const spStrong = document.createElement("strong");
+      spStrong.textContent = `${label} (${item.ch})`;
+      spotlightText.appendChild(spStrong);
+    }
     spotlightBtn.addEventListener("click", () => {
       spotIdx = (spotIdx + 1) % SPOTLIGHT.length;
-      const item = SPOTLIGHT[spotIdx];
-      spotlightChar.textContent = item.ch;
-      spotlightText.textContent = "Letter of the visit: ";
-      const spStrong = document.createElement("strong");
-      spStrong.textContent = `${item.label} (${item.ch})`;
-      spotlightText.appendChild(spStrong);
+      renderSpotlight();
     });
 
     // Event listeners

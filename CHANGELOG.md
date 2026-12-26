@@ -3,6 +3,12 @@
 All notable changes to **Kannada Flashcards** are documented here.
 Versioning follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 
+## [v1.5.1] - 2026-12-26
+### Fixed
+- **Compact Home screen layout (`styles.css`):** Tightened vertical padding, gaps, header text, and mode/footer card spacing on Home so the 3-pill language switcher (`English` · `தமிழ்` · `हिन्दी`) fits cleanly and keeps all bottom icons/buttons visible on mobile screens (while preserving `>= 44px` button touch targets).
+- **Localized Letter of the visit (`app.js`):** The `#spotlightBtn` pill now updates immediately when switching between **English**, **தமிழ்**, and **हिन्दी** (prefix, letter label, and `lang` attribute).
+- Cache-busted Service Worker (`kannada-flashcards-v1.5.1`).
+
 ## [v1.5.0] - 2026-12-26
 ### Added
 - **Multi-language learning bridge (`English` · `தமிழ்` · `हिन्दी`):** Added compact 3-pill switcher on Home (`kannada_flashcards_lang_v1` in `localStorage`) backed by offline packs `i18n-ta.js` and `i18n-hi.js` covering all 187 core cards and all 510 Kagunita forms.
